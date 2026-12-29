@@ -81,3 +81,13 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** Corregir la vulnerabilidad detectada en C.5 sin perder el orden prueba en rojo, corrección y prueba en verde, y dejar las evidencias guardadas sin hacerlo a mano.
 - **Qué hace (con mis palabras; línea a línea si es corto):** La prueba repite el ataque del Paso C.5 contra la API y exige que un teléfono con comillas no devuelva citas de otro paciente. La ejecuté antes de corregir y falló (E7a, código de salida 1): la API devolvía una cita ajena. Después cambié la consulta de historial() a un texto fijo con el parámetro :tel y el teléfono pasado aparte. La prueba pasó (E7b) y la suite completa dio 36 passed (E6). Tras fusionar el PR de caracterización rebasé la rama sobre main y regeneré E6 y E7b para que su cabecera apunte a commits que existen. Solo cambié esa consulta. El asistente consultó el repositorio en modo lectura; los commits, el rebase y el push los hice yo.
 - **Evidencia de ejecución:** docs/evidencias/lab2/E7a_20261229T210132Z.txt, docs/evidencias/lab2/E7b_20261229T213408Z.txt y docs/evidencias/lab2/E6_20261229T213409Z.txt; commits 963e06d (prueba en rojo) y a0955fc (corrección).
+
+## Entrada 9
+
+- **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
+- **Prompt (literal, copiado tal cual):** "Ayudame con el problema del rebase"; además de pegar en el chat las salidas de mis comandos de terminal.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** comandos bash para añadir mis respuestas a docs/lab2-bitacora.md y para actualizar los hashes tras el rebase.
+- **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte E, pasos E.2 a E.5: respuestas de la bitácora (docs/lab2-bitacora.md).
+- **Propósito (para qué lo necesitaba):** Dejar por escrito lo que hice en la Parte E (pruebas de caracterización, prueba en rojo y corrección) con los datos de mis evidencias.
+- **Qué hace (con mis palabras; línea a línea si es corto):** Los comandos añaden mis respuestas al final de la bitácora y sustituyen los hashes que cambiaron al rebasar sobre main. Las respuestas parten de las salidas de mis comandos y de las evidencias E6, E7a y E7b; las revisé frase a frase. No cambia código ni pruebas, solo ese archivo de documentación.
+- **Evidencia de ejecución:** no aplica a la redacción; los datos citados están en docs/evidencias/lab2/ (E6, E7a, E7b) y en los commits de la rama docs/bitacora-parte-e.
