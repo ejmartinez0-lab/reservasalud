@@ -131,6 +131,23 @@ Para probar reservar sin Docker habría que poder sustituir la base de datos, el
 
 ## Parte C · Diagnóstico: medir el punto de partida
 
+### C.1. Medidas de Sonar (E4, main, commit c9e93df)
+
+Evidencia: `docs/evidencias/lab2/E4_20261229T135435Z.txt`.
+
+| Medida | Valor | Qué nos dice |
+|---|---|---|
+| Lines of Code | 431 | Tamaño moderado; por sí solo no indica calidad. |
+| Maintainability rating | A (sqale_rating = 1.0) | Sonar estima buena mantenibilidad, pero no mide el riesgo del equipo ni el miedo a tocar el código. |
+| Issues | Panel: 23; API: 25 (18 code smells y 7 vulnerabilidades) | Hay discrepancia UI/API sin resolver; el número de issues no debe leerse sin mirar severidad y tipo. |
+| Technical Debt | 36 min | El esfuerzo de remediación estimado por Sonar es pequeño. |
+| Technical Debt Ratio | 0,3 % | Deuda baja según la fórmula; no penaliza dependencias externas, reloj ni bus factor. |
+| Security issues | 7 vulnerabilidades (API) | Incluye la inyección SQL Blocker de historial() y contraseña de PostgreSQL en claro; el riesgo de seguridad es alto aunque la mantenibilidad sea A. |
+| Security Hotspots | 0 | No hay hotspots; las vulnerabilidades aparecen como issues de seguridad, no como hotspots. |
+| Duplications | 0 % | No hay duplicación detectada. |
+
+La lectura conjunta es que Sonar ve el código como mantenible y con poca deuda, pero eso no elimina los riesgos de seguridad ni los riesgos organizativos.
+
 ### C.2. Complejidad ciclomática: VG de cancelar, valor de Ruff para reservar y umbral para el código nuevo
 
 VG de cancelar = 5. Lo calculo a mano: el método tiene cuatro if simples, sin bucles ni and/or dentro de las condiciones. Cada if cuenta como una decisión; los raise son ramas de esos if y el with no es una bifurcación. Por tanto, VG = 4 decisiones + 1 = 5.
@@ -144,3 +161,34 @@ Pruebas de cancelar sin controlar el reloj. Con VG = 5 hay cinco caminos: 404 (n
 Mi respuesta principal es 4 pruebas estables si puedo insertar la cita pasada directamente en la base de datos: 404, cancelada, pasada con una fecha fija muy anterior (por ejemplo, 2020) y camino feliz con una fecha fija muy futura. La salvedad es que, si solo uso citas creadas por la API, son 3, porque reservar rechaza fechas pasadas y no puedo crear la cita pasada por esa vía. En ambos casos falta la de menos de 24 h: no se puede garantizar con una fecha fija porque necesita que el inicio caiga entre now y now + 24 h, y eso cambia según el día y la hora. Para tener las 5 deterministas haría falta controlar el reloj o construir el dato relativo a now.
 
 Para el camino feliz con 2099, la fecha debe ser un día laborable y a una hora válida: múltiplo de 15 minutos entre 08:00 y 19:30, porque reservar la validaría antes de crearla.
+
+### C.3. Hotspots y bus factor
+
+Evidencia: `docs/evidencias/lab2/E5_20261229T172921Z.txt`.
+
+| Archivo | Cambios (commits) | Suma de VG de sus funciones | Cambios × VG |
+|---|---|---|---|
+| src/citas_api/servicio_citas.py | 10 | 24 | 240 |
+| src/citas_api/main.py | 3 | 5 | 15 |
+
+El hotspot es servicio_citas.py: 10 cambios, suma de VG 24 y producto cambios × VG = 240. main.py queda en 3 cambios, suma VG 5 y producto 15. El hotspot está, por tanto, en servicio_citas.py, con 240 frente a 15: es donde se concentra el riesgo de complejidad y cambios.
+
+En servicio_citas.py, Marta Ruiz hizo 8 de 10 cambios, el 80 %, y Óscar Lema 2, el 20 %. Eso es un bus factor alto: si Marta se va, se pierde gran parte del conocimiento sobre el archivo. La guía añade que la persona que lo entiende está a punto de irse, así que el riesgo no es teórico.
+
+De los 15 mensajes, siguen Conventional Commits 4: chore:, feat(dominio):, docs: y fix:. Son 4/15 ≈ 26,7 %; el resto no sigue el formato.
+
+### C.4. Ratio de deuda técnica
+
+Sustitución: ratio = D / (c × L) = 36 / (30 × 431) = 36 / 12930 ≈ 0,00278 = 0,278 %, que redondeado coincide con el 0,3 % de E4.
+
+La banda es A, porque está muy por debajo del 5 %. Pero esa A no refleja el miedo del equipo a tocar el código: el ratio no penaliza que la clase hable con PostgreSQL, SMTP y el reloj, ni que reservar tenga VG 13, ni que el 80 % de los cambios de servicio_citas.py sea de una sola persona. Por eso la calificación A debe leerse junto con C.2 y C.3: la deuda formal es baja, pero el riesgo real de mantenimiento y conocimiento es alto.
+
+### C.5. Vulnerabilidad de historial()
+
+La consulta se construye en historial() interpolando el teléfono directamente en un f-string dentro de text(...): se hace tel = telefono.replace(" ", "") y luego se concatena en WHERE telefono = '{tel}'. No se usan parámetros enlazados, así que el valor del path entra en el SQL.
+
+Lo comprobé contra mi API local (puerto 18000, el publicado en mi compose.yaml): la primera orden devolvió 2 citas, las del teléfono 600111333, y la segunda, con x' OR '1'='1, devolvió 11 citas, incluidas las de otros pacientes y una cancelada. La condición queda como telefono = 'x' OR '1'='1', que es verdadera para todas las filas. Eso es un incidente de protección de datos porque expone datos de salud de terceros, categoría especial del RGPD, sin autorización; habría que valorarlo como posible brecha de confidencialidad y evaluar si procede notificación.
+
+SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyección SQL.
+
+La severidad que asigno es crítica: es una inyección SQL Blocker, accesible desde la API y con exposición de datos de salud. Según el plan de ReservaSalud, crítica son 48 h, así que disponemos de 48 h. No corrijo todavía la vulnerabilidad: se hará en la Parte E con una prueba en rojo primero. Tampoco abro un Issue público; va como borrador privado en GitHub Security Advisories, con título «Inyección SQL en el historial de pacientes», paquete citas-api, severidad justificada y sin el ataque detallado.
