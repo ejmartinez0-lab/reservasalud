@@ -86,8 +86,8 @@ He leído la política de uso de IA de la asignatura.
 
 - **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
 - **Prompt (literal, copiado tal cual):** "Ayudame con el problema del rebase"; además de pegar en el chat las salidas de mis comandos de terminal.
-- **Código recibido (el fragmento, o la ruta del archivo donde está):** comandos bash para añadir mis respuestas a docs/lab2-bitacora.md y para actualizar los hashes tras el rebase.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** comandos bash para rebasar la rama sobre main, añadir mis respuestas a docs/lab2-bitacora.md y actualizar los hashes tras el rebase.
 - **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte E, pasos E.2 a E.5: respuestas de la bitácora (docs/lab2-bitacora.md) y resolución del problema del rebase de la rama.
-- **Propósito (para qué lo necesitaba):** Dejar por escrito lo que hice en la Parte E (pruebas de caracterización, prueba en rojo y corrección) con los datos de mis evidencias.
+- **Propósito (para qué lo necesitaba):** Dejar por escrito lo que hice en la Parte E (pruebas de caracterización, prueba en rojo y corrección) con los datos de mis evidencias, y resolver el problema del rebase de la rama sobre main.
 - **Qué hace (con mis palabras; línea a línea si es corto):** Los comandos añaden mis respuestas al final de la bitácora y sustituyen los hashes que cambiaron al rebasar sobre main. Las respuestas parten de las salidas de mis comandos y de las evidencias E6, E7a y E7b; las revisé frase a frase. No cambia código ni pruebas, solo ese archivo de documentación. El asistente redactó el cuerpo del Issue #16 y del PR #17, que revisé antes de enviarlos.
 - **Evidencia de ejecución:** no aplica a la redacción; los datos citados están en docs/evidencias/lab2/ (E6, E7a, E7b) y en los commits de la rama docs/bitacora-parte-e.
