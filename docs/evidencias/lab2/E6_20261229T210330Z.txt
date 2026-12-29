@@ -1,4 +1,4 @@
-== EVIDENCIA E6 · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=fix/inyeccion-historial · commit=14cc266 · hora=2026-12-29T21:02:28Z
+== EVIDENCIA E6 · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=fix/inyeccion-historial · commit=b66727c · hora=2026-12-29T21:03:30Z
 == QUÉ DEMUESTRA: Suite de caracterización completa en verde
 == ORDEN: pytest -m caracterizacion -v
 
@@ -48,6 +48,6 @@ tests/caracterizacion/test_reservar.py::test_datos_no_validos_devuelven_422_sin_
 tests/caracterizacion/test_reservar.py::test_cardiologia_10_00_y_10_15_van_a_la_misma_profesional PASSED [ 97%]
 tests/caracterizacion/test_seguridad.py::test_historial_no_es_vulnerable_a_inyeccion_sql PASSED [100%]
 
-============================== 36 passed in 5.39s ==============================
+============================== 36 passed in 5.15s ==============================
 
 == CÓDIGO DE SALIDA: 0
