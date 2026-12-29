@@ -41,3 +41,13 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** Usé Perplexity como tutor en la Parte C para no perder tiempo con la herramienta: necesitaba los comandos de ruff, git y la API de Sonar, y ayuda para ordenar las medidas y el formato de la bitácora. La idea era que me diera datos y comandos para analizarlos yo, no que resolviera las preguntas.
 - **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me dio los comandos de ruff con C901, git log/git shortlog, la evidencia E5, la consulta a la API de SonarQube Cloud, la prueba de inyección con curl y los comandos de cat para la bitácora. También me pasó datos y formato Markdown. Los cálculos de VG, hotspot y ratio, y las respuestas de C.1 a C.5, los hice yo a partir de esos datos.
 - **Evidencia de ejecución:** docs/evidencias/lab2/E4_20261229T135435Z.txt y docs/evidencias/lab2/E5_20261229T172921Z.txt
+
+## Entrada 5
+
+- **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
+- **Prompt (literal, copiado tal cual):** "Voy punto por punto con las frases corregidas"; "dame los datos del pr, titulo plantilla etc"; "evalua la idoneidad: ..."; "como de publicarla, aprove, comment o request changes?"; además de pegar en el chat las salidas de mis comandos de terminal para que me dijera si eran correctas.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** Comandos de terminal con cat para escribir docs/quality/PLAN-ACS.md y docs/adr/0001-arquitectura-hexagonal.md a partir de mis textos, el comando gh pr create del PR #11 y el comando gh pr edit con el cuerpo según la plantilla.
+- **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte D (D.1 a D.4), PR #11.
+- **Propósito (para qué lo necesitaba):** Revisar mis requisitos RC-3 a RC-6, el plan y la ADR con datos de la Parte C, y pasar mis textos a los archivos sin editarlos a mano.
+- **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me señaló fallos (el orden de G4 a G6, el RACI sin A en cada fila, la ruta del historial del plan) y yo decidí cómo corregirlos con mis frases. Los comandos con cat solo copian mis textos a los archivos. No hizo commits ni cambios en GitHub: los hice yo.
+- **Evidencia de ejecución:** PR #11 (https://github.com/ejmartinez0-lab/reservasalud/pull/11) y la salida de scripts/verificar_lab2.sh con OK en el plan v0.1 y en RC-n.
