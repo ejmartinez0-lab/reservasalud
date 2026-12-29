@@ -65,3 +65,66 @@ La API, al arrancar, suele conectarse a PostgreSQL para inicializar, migrar o at
 ## Sesión 3 (Partes G y H)
 
 ## Sesión 4 (Partes I y J)
+
+## Parte B · Ponerlo en marcha y entender el dominio
+
+### A.7. ¿Qué diferencia hay, en la nota, entre copiar una función de una IA y declararlo bien, y dejar que un agente haga vuestros commits? ¿Por qué creéis que la política distingue así los dos casos?
+
+En el primer caso el autor sigue siendo el estudiante. La IA es apoyo: tutoría, corrección o código copiado pero ejecutado, entendido y declarado. En una entrevista puede explicar el prompt, qué cambió, qué hace el código, cómo lo probó y qué decisiones tomó. La responsabilidad sigue siendo humana.
+
+En el segundo, el agente decide qué se prepara y qué entra en cada commit. El commit existe sin revisión humana previa; si el estudiante revisara y decidiera antes del commit, ya no sería el caso de “la IA hace tus commits”.
+
+El rastro también cambia. En la copia declarada queda docs/lab2-ia.md con el prompt, el código y la declaración, y los commits son del estudiante. Con un agente aparecen archivos como .claude, CLAUDE.md, AGENTS.md o .cursor, y/o commits con Co-authored-by de una IA. El verificador busca precisamente esas señales.
+
+La penalización es distinta porque el primer caso es un uso declarado, supervisado y explicable; el segundo delega la creación del commit, deja una señal comprobable y elimina la revisión humana previa. Por eso se aplica el 35 % o 3 puntos, lo que sea mayor.
+
+### B.2. Evidencia E3
+
+Evidencia guardada: `docs/evidencias/lab2/E3_20261229T113512Z.txt`.
+
+### B.3. Reglas de negocio de reservar y cancelar (código HTTP y mensaje)
+
+En reservar, las comprobaciones van en este orden y la primera que falla responde:
+
+1. Especialidad fuera de DURACIONES: 422, “Especialidad desconocida”.
+2. Falta paciente o teléfono: 422, “Faltan datos del paciente”.
+3. Teléfono no válido: 422, “Teléfono no válido”.
+4. Fecha no parseable: 422, “Fecha no válida”.
+5. Inicio anterior a ahora: 422, “No se puede reservar en el pasado”.
+6. Fin de semana: 422, “La consulta no abre en fin de semana”.
+7. Minuto no múltiplo de 15 o segundos distintos de cero: 422, “Las citas empiezan cada 15 minutos”.
+8. Inicio antes de las 08:00 o después de las 19:30: 422, “Fuera del horario de consulta”.
+9. Ningún profesional libre: 409, “No hay profesionales libres”.
+
+En cancelar:
+
+1. La cita no existe: 404, “La cita no existe”.
+2. Estado distinto de activa: 409, “La cita ya estaba cancelada”.
+3. Inicio anterior a ahora: 409, “La cita ya ha pasado”.
+4. Menos de 24 horas de antelación: 409, “Solo se puede cancelar con 24 horas de antelación”.
+
+El orden importa porque solo responde la primera comprobación que falla. Un sábado futuro a las 10:10 devuelve el error de fin de semana, no el de los 15 minutos, porque el fin de semana se comprueba antes. Si ese sábado ya hubiera pasado, antes saltaría la comprobación de pasado.
+
+La regla de horario mira solo el inicio, no el fin. Por eso las 19:30 se aceptan: para cardiología terminan a las 20:15 y para el resto a las 20:00. Las 19:45 sí se rechazan.
+
+Para decidir si hay profesional libre se recorren los profesionales de la especialidad y se cuenta si tienen una cita activa con el mismo inicio exacto. No se compara el intervalo completo. Por eso puede quedar solapada una cita de 08:00 a 08:45 con otra de 08:15 a 09:00 del mismo profesional: el código solo busca inicio igual a 08:15.
+
+En cancelar se comprueba antes que la cita esté cancelada que si ha pasado. Una cita cancelada y pasada recibe “La cita ya estaba cancelada”.
+
+Con los datos actuales no se pueden probar dos reglas de cancelar: “La cita ya ha pasado” y “Solo se puede cancelar con 24 horas de antelación”. Dependen de datetime.now() y de cuándo se ejecute la prueba; además, reservar impide crear citas pasadas por la API, así que la primera solo se alcanzaría insertando una cita pasada directamente o cambiando el reloj. La regla de reservar en el pasado sí se ejercitó con la fecha de 2020.
+
+### B.4. ¿Cuántas flechas rojas os han salido? ¿Qué significa eso para probar reservar sin arrancar Docker?
+
+En el recorrido de reservar salen tres flechas desde ServicioCitas hacia algo que no es Python puro: a PostgreSQL a través del engine y SQLAlchemy, al servidor SMTP a través de smtplib y al reloj del sistema a través de datetime.now().
+
+Las sentencias SQL de reservar no son un número fijo: hay un SELECT de profesionales, un SELECT count dentro del bucle por profesional, cuyo número depende de cuántos haya y de cuándo se encuentre uno libre, y un INSERT final.
+
+No se puede crear ServicioCitas sin PostgreSQL arrancado. create_engine es perezoso, pero init llama a crear_tablas(), que ejecuta CREATE TABLE y fuerza una conexión real.
+
+Si el SMTP no responde, la cita ya está insertada y confirmada, porque el INSERT se confirma al salir del bloque de base de datos antes de enviar el correo. No se envía el aviso, la excepción sube sin capturar, la API devuelve 500 y no hay rollback de la cita. Con timeout de 10 segundos puede bloquearse hasta ese tiempo. En cancelar pasa lo mismo: el UPDATE se confirma antes del correo.
+
+datetime.now() hace que una prueba pueda pasar un día y fallar otro porque compara con la hora real. Una reserva para hoy a las 08:00 pasa a las 07:00 y falla a las 09:00; el margen de 24 horas también cambia según el segundo de ejecución y el día de la semana.
+
+Para probar reservar sin Docker habría que poder sustituir la base de datos, el cliente SMTP y el reloj. El código actual no los inyecta: crea el engine y las tablas en init, y llama directamente a smtplib.SMTP y datetime.now() dentro de los métodos.
+
+![Mapa de componentes de reservar](evidencias/lab2/capturas/B4_mapa.png)
