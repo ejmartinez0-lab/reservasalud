@@ -128,3 +128,19 @@ datetime.now() hace que una prueba pueda pasar un día y fallar otro porque comp
 Para probar reservar sin Docker habría que poder sustituir la base de datos, el cliente SMTP y el reloj. El código actual no los inyecta: crea el engine y las tablas en init, y llama directamente a smtplib.SMTP y datetime.now() dentro de los métodos.
 
 ![Mapa de componentes de reservar](evidencias/lab2/capturas/B4_mapa.png)
+
+## Parte C · Diagnóstico: medir el punto de partida
+
+### C.2. Complejidad ciclomática: VG de cancelar, valor de Ruff para reservar y umbral para el código nuevo
+
+VG de cancelar = 5. Lo calculo a mano: el método tiene cuatro if simples, sin bucles ni and/or dentro de las condiciones. Cada if cuenta como una decisión; los raise son ramas de esos if y el with no es una bifurcación. Por tanto, VG = 4 decisiones + 1 = 5.
+
+Ruff para reservar = 13 (regla C901). Supera el umbral que propongo.
+
+Umbral de VG para código nuevo: propondría VG ≤ 10, el límite clásico de McCabe, con aviso a partir de 8. reservar con 13 lo supera y habría que refactorizarlo, por ejemplo extrayendo las validaciones de entrada a funciones auxiliares. Para código heredado aceptaría hasta 13 solo si está cubierto por pruebas; para código nuevo, no.
+
+Pruebas de cancelar sin controlar el reloj. Con VG = 5 hay cinco caminos: 404 (no existe), 409 cancelada, 409 pasada, 409 menos de 24 h y camino feliz. Las condiciones 3 y 4 comparan con datetime.now(), así que dependen del reloj real.
+
+Mi respuesta principal es 4 pruebas estables si puedo insertar la cita pasada directamente en la base de datos: 404, cancelada, pasada con una fecha fija muy anterior (por ejemplo, 2020) y camino feliz con una fecha fija muy futura. La salvedad es que, si solo uso citas creadas por la API, son 3, porque reservar rechaza fechas pasadas y no puedo crear la cita pasada por esa vía. En ambos casos falta la de menos de 24 h: no se puede garantizar con una fecha fija porque necesita que el inicio caiga entre now y now + 24 h, y eso cambia según el día y la hora. Para tener las 5 deterministas haría falta controlar el reloj o construir el dato relativo a now.
+
+Para el camino feliz con 2099, la fecha debe ser un día laborable y a una hora válida: múltiplo de 15 minutos entre 08:00 y 19:30, porque reservar la validaría antes de crearla.
