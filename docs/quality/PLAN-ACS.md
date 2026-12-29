@@ -17,8 +17,8 @@ Se incluye la tabla RC-1 a RC-6, con RC-1 y RC-2 de la guía y RC-3 a RC-6 propi
 |---|---|---|---|
 | RC-1 | Seguridad (confidencialidad) | 0 vulnerabilidades altas o críticas abiertas más allá del plazo del §8 | Semgrep y Trivy en G1, SonarQube Cloud en G2 |
 | RC-2 | Mantenibilidad (modularidad) | 0 contratos de arquitectura rotos en main | import-linter en G0 y G1 |
-| RC-3 | Testability (capacidad para ser probado) | Cobertura de ramas de `servicio_citas.py` ≥ 60 % en G1 y ≥ 80 % en G2 | pytest-cov en GitHub Actions; informe en el run de G1 |
-| RC-4 | Mantenibilidad (analizabilidad) | VG ≤ 10 en código nuevo, con aviso desde 8 | `ruff check --select C901` en G0 y G1 |
+| RC-3 | Testability (capacidad para ser probado) | Cobertura de ramas de `src/citasapi` ≥ 60 % en G1 y ≥ 80 % del código nuevo en G2 | pytest-cov en GitHub Actions; informe en el run de G1 |
+| RC-4 | Mantenibilidad (analizabilidad) | VG ≤ 10 en los paquetes nuevos (`dominio/`, `aplicacion/`, `adaptadores/`), con aviso desde 8; el código heredado se mide pero no bloquea hasta la Parte G.6 | `ruff check --select C901` sobre los paquetes nuevos en G0 y G1 |
 | RC-5 | Testability (determinismo) | 0 pruebas que dependan de `datetime.now()` sin reloj inyectado o congelado | Revisión en PR y pytest con reloj inyectado o freezegun; búsqueda de `datetime.now` en tests |
 | RC-6 | Fiabilidad (SLO borrador, aún no medible) | p95 de latencia de «Reservar cita» < 500 ms y disponibilidad ≥ 99 % mensual | Lab 5: métricas de la API y panel de SLO |
 
@@ -59,8 +59,8 @@ Pirámide: muchas unitarias con pytest sobre `ServicioCitas` usando dobles de re
 
 | Gate | Criterio | Umbral | Acción | Responsable | Evidencia |
 |---|---|---|---|---|---|
-| G0 | Antes de cada commit: estilo, secretos, arquitectura | Ruff sin errores, Gitleaks sin secretos, import-linter 0 contratos rotos | Hard | Autor | Log de pre-commit y `.pre-commit-config.yaml` |
-| G1 | En cada PR: build, pruebas, SAST, SCA | Build OK, pytest verde, Semgrep 0 high/critical, Trivy 0 high/critical | Hard | Autor y revisor | Run de GitHub Actions |
+| G0 | Antes de cada commit: estilo, secretos, arquitectura | Ruff sin errores (C901 ≤ 10 solo en los paquetes nuevos, RC-4), Gitleaks sin secretos, import-linter 0 contratos rotos | Hard | Autor | Log de pre-commit y `.pre-commit-config.yaml` |
+| G1 | En cada PR: build, pruebas, SAST, SCA | Build OK, pytest verde, cobertura de ramas de `src/citasapi` ≥ 60 % (RC-3), Semgrep 0 high/critical, Trivy 0 high/critical | Hard | Autor y revisor | Run de GitHub Actions |
 | G2 | Calidad del código nuevo | 0 issues nuevos Blocker/Critical, ratio de deuda nuevo ≤ 5 %, duplicación ≤ 3 %, cobertura ≥ 80 % y hotspots revisados | Hard en Blocker/Critical, soft en el resto | Revisor | Decoración de PR en SonarQube Cloud |
 | G3 | Aprobación de propietario | 1 aprobación | Hard | Revisor asignado | Ruleset de GitHub y CODEOWNERS |
 | G4 | Planificado, Lab 4. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
