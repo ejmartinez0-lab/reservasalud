@@ -1,0 +1,118 @@
+alumno=E007 herramienta=DeepSeek fecha=2026-12-29 modo=chat
+
+# Revisión de servicio_citas.py como Pull Request
+
+## Problemas detectados
+
+### 1. SRP — `ServicioCitas` tiene demasiadas responsabilidades
+**Línea:** 30–65 y 67–141
+**Gravedad:** alta
+**Propuesta:** la clase mezcla acceso a datos (SQL directo), envío de notificaciones (SMTP), creación de esquema (`crear_tablas`) y lógica de negocio (validaciones, horario). Separar en `CitasRepositorio` (SQL), `Notificador` (SMTP), `ValidadorReserva` (reglas de negocio) y `ServicioCitas` (orquestación).
+
+### 2. SRP — `reservar` hace cinco cosas distintas
+**Línea:** 67–141
+**Gravedad:** alta
+**Propuesta:** extraer la validación de entrada (69–87) a `_validar_reserva(datos)`, la selección de profesional (93–111) a `_elegir_profesional(conn, esp, inicio)`, el envío de SMS (122–133) a `_enviar_confirmacion(tel, inicio, esp, nombre, id)` y la construcción de la respuesta (135–141) a `_serializar_cita(...)`. `reservar` queda como orquestador de ~30 líneas.
+
+### 3. DIP — el servicio crea sus propias dependencias
+**Línea:** 35, 80, 131, 153, 155, 172
+**Gravedad:** alta
+**Propuesta:** inyectar `engine`, `smtp_factory` y `reloj` (una función que devuelva `datetime.now()`) por constructor. En producción se pasan los reales; en pruebas, dobles. Así se puede probar `reservar` sin Docker.
+
+### 4. OCP — dos fuentes de verdad para la duración
+**Línea:** 15 y 88–91
+**Gravedad:** media
+**Propuesta:** eliminar el `if esp == "cardiologia"` y usar `DURACIONES[esp]`:
+fin = inicio + timedelta(minutes=DURACIONES[esp])
+Añadir una especialidad nueva se hace solo en el diccionario.
+
+### 5. DRY — bloque de SMS duplicado
+**Línea:** 122–133 y 163–174
+**Gravedad:** media
+**Propuesta:** extraer `_enviar_aviso(telefono, asunto, cuerpo)` y llamarlo desde `reservar` y `cancelar`. Cambiar el remitente pasa de dos sitios a uno.
+
+### 6. Manejo de errores — SMTP sin `try/finally`
+**Línea:** 131–133 y 172–174
+**Gravedad:** alta
+**Propuesta:**
+try:
+    with smtplib.SMTP(self.smtp_host, self.smtp_port, timeout=10) as s:
+        s.send_message(msg)
+except smtplib.SMTPException:
+    # registrar el fallo sin romper la respuesta
+    pass
+El `with` cierra la conexión. Capturar la excepción evita que la API devuelva 500 cuando la cita ya está confirmada.
+
+### 7. N+1 en `historial()`
+**Línea:** 187–191
+**Gravedad:** media
+**Propuesta:** un solo JOIN:
+SELECT c.id, p.nombre, c.especialidad, c.inicio, c.fin, c.estado
+FROM citas c JOIN profesionales p ON p.id = c.profesional_id
+WHERE c.telefono = :tel ORDER BY c.inicio
+Elimina una consulta por cita.
+
+### 8. Números mágicos
+**Línea:** 15, 84, 86, 89, 91, 155, 131, 172
+**Gravedad:** baja
+**Propuesta:** constantes a nivel de módulo: `INTERVALO_MINUTOS = 15`, `HORA_APERTURA = time(8, 0)`, `HORA_CIERRE = time(19, 30)`, `ANTELACION_CANCELACION = timedelta(hours=24)`, `SMTP_TIMEOUT = 10`.
+
+### 9. Capa equivocada — `HTTPException` en la lógica de negocio
+**Línea:** 70, 72, 75, 79, 81, 83, 85, 87, 111, 150, 152, 154, 156
+**Gravedad:** media
+**Propuesta:** lanzar excepciones de dominio (`EspecialidadDesconocida`, `CitaNoEncontrada`, etc.) y mapearlas a códigos HTTP en la capa API (main.py o un `exception_handler`).
+
+### 10. Falta de tipo de retorno y de docstrings
+**Línea:** 30, 40, 67, 143, 176
+**Gravedad:** baja
+**Propuesta:** añadir anotaciones (`def reservar(self, datos: dict) -> dict`) y docstrings breves que expliquen el contrato.
+
+### 11. `os.environ.get` con valor por defecto que contiene credenciales
+**Línea:** 31–34
+**Gravedad:** alta
+**Propuesta:** no poner una URL con usuario y contraseña como valor por defecto. Dejar el valor por defecto en `None` y fallar si `DATABASE_URL` no está definida; en desarrollo, leerla de `.env`.
+
+### 12. `datetime.now()` sin zona horaria
+**Línea:** 80, 153, 155
+**Gravedad:** media
+**Propuesta:** usar `datetime.now(timezone.utc)` y comparar con `inicio` en UTC, o documentar que todo el servicio trabaja en hora local.
+
+### 13. Posible SQL injection en `historial()`
+**Línea:** 179
+**Gravedad:** alta
+**Propuesta:** usar parámetro enlazado. **Nota:** en el código actual esta línea ya está parametrizada (`WHERE telefono = :tel`), pero en la versión anterior de la Parte C este era el punto vulnerable.
+
+### 14. `s.quit()` no es necesario si se usa `with`
+**Línea:** 133, 174
+**Gravedad:** baja
+**Propuesta:** con `with smtplib.SMTP(...) as s:` el `quit` lo hace el contexto. Quitar la llamada explícita.
+
+### 15. Falta validación de `cita_id` en `cancelar`
+**Línea:** 143
+**Gravedad:** baja
+**Propuesta:** si `cita_id` no es un entero positivo, devolver 400 antes de consultar la base de datos.
+
+### 16. `historial` no maneja el caso de lista vacía de forma explícita
+**Línea:** 176–193
+**Gravedad:** baja
+**Propuesta:** devolver `[]` explícitamente está bien, pero añadir un test que lo cubra.
+
+### 17. Uso de `text()` con SQL dinámico
+**Línea:** 93–110
+**Gravedad:** media
+**Propuesta:** las consultas usan parámetros enlazados, correcto. Pero conviene añadir un `LIMIT` a la consulta de profesionales por si la tabla crece.
+
+### 18. `for p in profs` hace una consulta por profesional
+**Línea:** 99–106
+**Gravedad:** media
+**Propuesta:** una sola consulta con `LEFT JOIN` filtrando por `estado = 'activa' AND inicio = :i`, o cargar todos los profesionales y sus citas del día en una sola consulta.
+
+### 19. `crear_tablas` en `__init__`
+**Línea:** 38
+**Gravedad:** media
+**Propuesta:** mover la creación de tablas a una migración (Alembic) o a un script de arranque, no al constructor. El constructor no debería tener efectos secundarios en la base de datos.
+
+### 20. Falta de pruebas unitarias
+**Línea:** todo el archivo
+**Gravedad:** alta
+**Propuesta:** añadir pruebas unitarias con dobles para `reservar`, `cancelar` e `historial`. Las pruebas de caracterización existen, pero no cubren ramas de error ni el camino feliz aislado.
