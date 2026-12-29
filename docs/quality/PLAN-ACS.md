@@ -20,14 +20,14 @@ Se incluye la tabla RC-1 a RC-6, con RC-1 y RC-2 de la guía y RC-3 a RC-6 propi
 | RC-3 | Testability (capacidad para ser probado) | Cobertura de ramas de `src/citasapi` ≥ 60 % en G1 y ≥ 80 % del código nuevo en G2 | pytest-cov en GitHub Actions; informe en el run de G1 |
 | RC-4 | Mantenibilidad (analizabilidad) | VG ≤ 10 en los paquetes nuevos (`dominio/`, `aplicacion/`, `adaptadores/`), con aviso desde 8; el código heredado se mide pero no bloquea hasta la Parte G.6 | `ruff check --select C901` sobre los paquetes nuevos en G0 y G1 |
 | RC-5 | Testability (determinismo) | 0 pruebas que dependan de `datetime.now()` sin reloj inyectado o congelado | Revisión en PR y pytest con reloj inyectado o freezegun; búsqueda de `datetime.now` en tests |
-| RC-6 | Fiabilidad (SLO borrador, aún no medible) | p95 de latencia de «Reservar cita» < 500 ms y disponibilidad ≥ 99 % mensual | Lab 5: métricas de la API y panel de SLO |
+| RC-6 | Fiabilidad (SLO borrador, aún no medible) | p95 de latencia de «Reservar cita» < 500 ms y disponibilidad ≥ 99 % mensual (objetivos provisionales, sin datos de producción; se validan en el Lab 5) | Lab 5: métricas de la API y panel de SLO |
 
 Los umbrales salen de la línea base: la cobertura actual es casi nula (1 función), la VG máxima es 13 en `reservar` y la duplicación es 0 %. RC-6 no se puede medir todavía porque no hay métricas de producción; se medirá en el Lab 5.
 
 ## 2. Marco normativo  ·  Lab 2
 
 - **RGPD:** los datos de salud son categoría especial, así que las pruebas usan datos sintéticos, sin datos reales en tests, logs ni prompts, y hay que valorar el impacto en protección de datos y la notificación de brechas en 72 h.
-- **NIS2:** como vimos en la Práctica 2, que el sector salud quede dentro depende de la actividad y el tamaño; lo dejo como punto a confirmar con esa práctica.
+- **NIS2 (posición provisional):** provisionalmente dentro de alcance: ReservaSalud presta un servicio SaaS a clínicas privadas del sector salud, que NIS2 trata como entidades esenciales y que deben gestionar la seguridad de sus proveedores de software (art. 21); además, un SaaS puede contar como proveedor de computación en la nube según su tamaño. Se confirma con la Práctica 2.
 - **CRA:** no lo aplico ahora porque el servicio no se distribuye como producto con elementos digitales, pero lo vigilo.
 - **AI Act:** la IA de sugerencia de huecos se clasifica como riesgo mínimo según el plan y se comprueba en el Lab 3.
 
@@ -36,12 +36,12 @@ Los umbrales salen de la línea base: la cobertura actual es casi nula (1 funci�
 | Actividad | Autor (E007) | Revisor asignado | Tech Lead (profesor) |
 |---|---|---|---|
 | Escribir código y pruebas | R, A | C | I |
-| Revisar y aprobar PR | C | R, A | I |
-| Aprobar el plan | C | C | R, A |
+| Revisar el PR y aprobar su fusión (G3, code owner) | C | R, A | I |
+| Aprobar cada versión del plan | C | C | R, A |
 | Gestionar vulnerabilidad | R, A | C | I |
 | Declarar uso de IA | R, A | C | I |
 
-El autor es R y A en lo que produce y declara; el revisor es R y A en la revisión del PR; el Tech Lead es R y A en la aprobación del plan.
+El autor es R y A en lo que produce y declara; el revisor es R y A en la revisión del PR; el Tech Lead es R y A en la aprobación de cada versión del plan. La fusión de cada PR la aprueba el code owner (revisor asignado), como exige G3.
 
 ## 4. Objetivos de calidad (SLI, SLO y presupuesto de error)  ·  Lab 5
 
@@ -61,7 +61,7 @@ Pirámide: muchas unitarias con pytest sobre `ServicioCitas` usando dobles de re
 |---|---|---|---|---|---|
 | G0 | Antes de cada commit: estilo, secretos, arquitectura | Ruff sin errores (C901 ≤ 10 solo en los paquetes nuevos, RC-4), Gitleaks sin secretos, import-linter 0 contratos rotos | Hard | Autor | Log de pre-commit y `.pre-commit-config.yaml` |
 | G1 | En cada PR: build, pruebas, SAST, SCA | Build OK, pytest verde, cobertura de ramas de `src/citasapi` ≥ 60 % (RC-3), Semgrep 0 high/critical, Trivy 0 high/critical | Hard | Autor y revisor | Run de GitHub Actions |
-| G2 | Calidad del código nuevo | 0 issues nuevos Blocker/Critical, ratio de deuda nuevo ≤ 5 %, duplicación ≤ 3 %, cobertura ≥ 80 % y hotspots revisados | Hard en Blocker/Critical, soft en el resto | Revisor | Decoración de PR en SonarQube Cloud |
+| G2 | Calidad del código nuevo | 0 issues nuevos Blocker/Critical, ratio de deuda nuevo ≤ 5 %, duplicación ≤ 3 %, cobertura ≥ 80 % y hotspots revisados | Hard en Blocker/Critical y en cobertura ≥ 80 %; soft en el resto | Revisor | Decoración de PR en SonarQube Cloud |
 | G3 | Aprobación de propietario | 1 aprobación | Hard | Revisor asignado | Ruleset de GitHub y CODEOWNERS |
 | G4 | Planificado, Lab 4. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
 | G5 | Planificado, Lab 3. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
@@ -71,7 +71,7 @@ G0 a G3 quedan en implantación en este laboratorio.
 
 ## 8. Seguridad y cadena de suministro  ·  Lab 2 y Lab 4
 
-Plazos: crítica 48 h y alta 7 días. Controles al terminar: Semgrep, Trivy, SonarQube Cloud, Gitleaks, revisión de dependencias, borrador privado de Security Advisory para vulnerabilidades, contraseñas fuera del código y SQL parametrizado.
+Plazos, contados desde la detección: crítica 48 h y alta 7 días. Controles al terminar: Semgrep, Trivy, SonarQube Cloud, Gitleaks, revisión de dependencias, borrador privado de Security Advisory para vulnerabilidades, contraseñas fuera del código y SQL parametrizado.
 
 ## 9. Despliegue y gestión de cambios  ·  Lab 4
 
@@ -99,14 +99,15 @@ Pendiente. Se completa en el Lab 5.
 
 ## 13. Riesgos  ·  Lab 2
 
-| Riesgo | Probabilidad | Impacto | Mitigación |
-|---|---|---|---|
-| Bus factor: 80 % de cambios de `servicio_citas.py` en una persona | Alta | Alta | Transferencia de conocimiento, pair review, ADR y refactor a puertos y adaptadores |
-| Inyección SQL en `historial()` | Alta (ya existe) | Crítica | Prueba en rojo y corrección en la Parte E; advisory privado |
-| Si el SMTP falla después de confirmar la cita, la cita queda guardada, no se envía el aviso y la API devuelve 500; no hay rollback | Media | Media | Guardar el aviso pendiente y enviarlo después, o capturar la excepción; prueba con SMTP falso |
-| Pruebas dependientes del reloj | Media | Media | Inyectar reloj y congelar el tiempo en tests |
-| Ausencia de pruebas automáticas | Alta | Alta | Pruebas de caracterización antes de refactorizar |
+| Riesgo | Probabilidad | Impacto | Mitigación | Responsable | Detectado | Plazo |
+|---|---|---|---|---|---|---|
+| Bus factor: 80 % de cambios de `servicio_citas.py` en una persona | Alta | Alta | Transferencia de conocimiento, pair review, ADR y refactor a puertos y adaptadores | Autor (E007) | 2026-12-29 | Parte G |
+| Inyección SQL en `historial()` | Alta (ya existe) | Crítica | Prueba en rojo y corrección en la Parte E; advisory privado | Autor (E007) | 2026-12-29 | Parte E |
+| Contraseña de PostgreSQL en claro en el código (Blocker de la línea base) | Alta (ya existe) | Crítica | Sacarla del código (variable de entorno o secreto), rotarla porque estuvo en el historial y bloquearla con Gitleaks en G0 | Autor (E007) | 2026-12-29 | Parte I |
+| Si el SMTP falla después de confirmar la cita, la cita queda guardada, no se envía el aviso y la API devuelve 500; no hay rollback | Media | Media | Guardar el aviso pendiente y enviarlo después, o capturar la excepción; prueba con SMTP falso | Autor (E007) | 2026-12-29 | Parte G |
+| Pruebas dependientes del reloj | Media | Media | Inyectar reloj y congelar el tiempo en tests | Autor (E007) | 2026-12-29 | Parte G |
+| Ausencia de pruebas automáticas | Alta | Alta | Pruebas de caracterización antes de refactorizar | Autor (E007) | 2026-12-29 | Parte E |
 
 ## 14. Mejora continua y revisión  ·  Lab 2
 
-El plan se revisa cada dos semanas y al cierre de cada laboratorio. Lo aprueba el Tech Lead (profesor). El historial queda en git, en docs/quality/PLAN-ACS.md y en la tabla de versiones.
+El plan se revisa cada dos semanas y al cierre de cada laboratorio. Cada versión la aprueba el Tech Lead (profesor); la fusión de cada PR, el code owner (G3). El historial queda en git, en docs/quality/PLAN-ACS.md y en la tabla de versiones.
