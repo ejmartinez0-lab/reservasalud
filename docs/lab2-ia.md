@@ -1,6 +1,6 @@
 He leído la política de uso de IA de la asignatura.
 
-# Declaración de uso de IA · Lab 2 · E000
+# Declaración de uso de IA · Lab 2 · E007
 
 ## Entrada 1
 
