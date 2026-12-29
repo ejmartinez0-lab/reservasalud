@@ -31,3 +31,13 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** redacción y corrección del diagrama Mermaid del mapa de componentes B.4.
 - **Qué hace (con mis palabras; línea a línea si es corto):** Cambios hechos por mí: revisé el conteo de flechas rojas, ajusté las etiquetas y comprobé que el diagrama coincide con el código de servicio_citas.py y main.py.
 - **Evidencia de ejecución:** el propio diagrama
+
+## Entrada 4
+
+- **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
+- **Prompt (literal, copiado tal cual):** "muéstrame todo lo necesario para responder la bitácora así lo analizo y te doy mis respuestas"; "como voy cambiando de pc, compruébalo todo, como voy falto de tiempo, sé escueto en las explicaciones agrupa los comandos y analiza mis resultados. acción reacción, vamos a darle ritmo, con cada bloque comprueba repositorio local y remoto. solo comandos bash. integra mis explicaciones en los documentos con cat no puedo perder el tiempo en abrir ficheros y editar manualmente"; "mete la respuesta en la bitácora"; además de pegar en el chat las salidas de mis comandos de terminal para que me dijera si eran correctas.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** Comandos de terminal: ruff check con C901, git log y git shortlog, la evidencia E5 con scripts/evidencia.sh, la consulta a la API de SonarQube Cloud, la prueba de inyección SQL con curl contra mi API local y los comandos con cat para añadir mis respuestas a docs/lab2-bitacora.md.
+- **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte C (C.1 a C.5), docs/lab2-bitacora.md.
+- **Propósito (para qué lo necesitaba):** Usé Perplexity como tutor en la Parte C para no perder tiempo con la herramienta: necesitaba los comandos de ruff, git y la API de Sonar, y ayuda para ordenar las medidas y el formato de la bitácora. La idea era que me diera datos y comandos para analizarlos yo, no que resolviera las preguntas.
+- **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me dio los comandos de ruff con C901, git log/git shortlog, la evidencia E5, la consulta a la API de SonarQube Cloud, la prueba de inyección con curl y los comandos de cat para la bitácora. También me pasó datos y formato Markdown. Los cálculos de VG, hotspot y ratio, y las respuestas de C.1 a C.5, los hice yo a partir de esos datos.
+- **Evidencia de ejecución:** docs/evidencias/lab2/E4_20261229T135435Z.txt y docs/evidencias/lab2/E5_20261229T172921Z.txt
