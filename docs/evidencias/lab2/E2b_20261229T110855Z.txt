@@ -1,4 +1,4 @@
-== EVIDENCIA E2b · alumno=E000 · repo=ejmartinez0-lab/reservasalud · rama=main · commit=b26166c · hora=2026-12-28T20:26:33Z
+== EVIDENCIA E2b · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=main · commit=ee968bf · hora=2026-12-29T11:08:55Z
 == QUÉ DEMUESTRA: Ruleset activo en el repositorio
 == ORDEN: gh api repos/ejmartinez0-lab/reservasalud/rulesets
 
