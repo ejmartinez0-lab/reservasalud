@@ -39,7 +39,7 @@ Mi versión de Compose es v5.8.1. Lo comprobé con docker compose version, cuya 
 
 docker-compose era la v1, un programa de Python que se ejecutaba aparte; docker compose es la v2/v5, un plugin del CLI de Docker escrito en Go. La v1 leía el campo version del archivo, con valores de 2.0 a 3.8; la v2/v5 lo ignora y se basa en la Compose Specification. También cambian los nombres de contenedor: v1 usaba proyecto_servicio_1 y v2 usa proyecto-servicio-1.
 
-Compose me permite levantar de una vez los varios contenedores descritos en compose.yaml; si no, tendría que arrancarlos uno a uno con comandos largos. La guía señala que la API no debe arrancar hasta que PostgreSQL responda, y que eso se apoya en el healthcheck de PostgreSQL y el depends_on de la API. La Compose Specification incluye condition: service_healthy para esperar a que pase el healthcheck; con depends_on en forma corta no se espera a que la dependencia esté sana. Aún no he abierto el compose.yaml, así que no cito la línea exacta.
+Compose me permite levantar de una vez los varios contenedores descritos en compose.yaml; si no, tendría que arrancarlos uno a uno con comandos largos. La guía señala que la API no debe arrancar hasta que PostgreSQL responda, y que eso se apoya en el healthcheck de PostgreSQL y el depends_on de la API. La Compose Specification incluye condition: service_healthy para esperar a que pase el healthcheck; con depends_on en forma corta no se espera a que la dependencia esté sana. En mi compose.yaml, citas-api declara depends_on con postgres en condition: service_healthy (línea 35) y mailpit en service_started; el healthcheck de PostgreSQL, con pg_isready, empieza en la línea 13.
 
 Si alguien usara una versión antigua, estaría usando una versión sin soporte desde junio de 2023 y fuera de lo que exige la guía, 2.x o posterior, para que el entorno coincida con CI y con el del profesor. La guía también fija las versiones de las imágenes de PostgreSQL y Mailpit en compose.yaml, no la versión de Compose, para que mi resultado y el del profesor coincidan, como medida de cadena de suministro del Lab 1.
 
@@ -57,8 +57,8 @@ La API, al arrancar, suele conectarse a PostgreSQL para inicializar, migrar o at
 
 ### Pendiente
 
-- Abrir `compose.yaml` en la Parte B y completar la línea exacta de `depends_on`.
-- Guardar la evidencia E1 en el Paso A.7 con `scripts/evidencia.sh`.
+- Hecho en la Parte B: la línea exacta de `depends_on` es la 35 de `compose.yaml`.
+- Hecho en el Paso A.7: E1 guardada en `docs/evidencias/lab2/`.
 
 ## Sesión 2 (Partes D a F)
 
@@ -246,7 +246,7 @@ Me falta por probar el límite exacto de 24 horas. Aunque inserte inicio = now +
 
 Escribí la prueba antes de corregir para ver que falla con el código actual. Si la corrijo primero y luego escribo la prueba, no sé si la prueba detecta el fallo o simplemente pasa porque el código ya está bien. Escribirla antes, en rojo, prueba dos cosas a la vez: que el fallo existe y que la prueba es capaz de detectarlo. Después, la corrección la pone en verde. Es el orden que pide la guía: fijar primero lo que falla y luego corregirlo.
 
-Cada evidencia demuestra algo concreto. E7a es la prueba en rojo: código de salida 1, y la API devuelve la cita de otro paciente cuando pido /pacientes/x' OR '1'='1/citas. Confirma que la inyección es real y que la prueba la detecta. El commit local 963e06d es el que tiene la prueba en rojo. E7b es la prueba en verde: 1 passed después de la corrección, lo que confirma que el parche cierra la inyección. E6 es la suite completa en verde: 36 passed, 35 de caracterización y la de seguridad, lo que confirma que la corrección no rompe nada de lo que ya funcionaba. El commit de la corrección es a0955fc.
+Cada evidencia demuestra algo concreto. E7a es la prueba en rojo: código de salida 1, y la API devuelve la cita de otro paciente cuando pido /pacientes/x' OR '1'='1/citas. Confirma que la inyección es real y que la prueba la detecta. El commit 963e06d es el que tiene la prueba en rojo. E7b es la prueba en verde: 1 passed después de la corrección, lo que confirma que el parche cierra la inyección. E6 es la suite completa en verde: 36 passed, 35 de caracterización y la de seguridad, lo que confirma que la corrección no rompe nada de lo que ya funcionaba. El commit de la corrección es a0955fc.
 
 Solo cambié la consulta de historial() porque es la única que se construye concatenando el parámetro del path en un f-string (WHERE telefono = '{tel}'). El parche la pasa a texto fijo con el parámetro enlazado (WHERE telefono = :tel con {"tel": tel}). Las demás consultas ya usan parámetros enlazados, así que no hacía falta tocarlas. Es el cambio mínimo que cierra el fallo sin alterar nada más.
 
@@ -254,4 +254,4 @@ SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyec
 
 Severidad. Asigno crítica, en la escala del plan (48 h). El CVSS 3.1 con el vector AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N da 7,5, que es «alta» en la escala CVSS. La diferencia es que yo valoro además el impacto regulatorio: los datos de historial() son datos de salud, categoría especial del art. 9 RGPD, y su exposición es un incidente de protección de datos. Por eso defiendo crítica y 48 h. Si se prefiriera CVSS puro, sería alta (7 días). En el borrador del Security Advisory de GitHub pondré «High» (CVSS 7,5) y añadiré una nota de que la clasificación interna del plan es crítica por sensibilidad del dato.
 
-Margen. E4 se guardó el 29-12 a las 13:54 UTC y E7b a las 21:03 UTC, unas 7 horas después. Con la escala crítica (48 h desde E4), el plazo vence el 31-12 a las 13:54 UTC. La corrección ya está hecha en local pero aún no está en main, porque el PR de la corrección espera a que se fusione el #14. Tengo margen si el PR se fusiona en las próximas horas o a lo largo del día siguiente; si se retrasa más allá del 31-12 a las 13:54 UTC, el plazo se incumple y habría que decirlo en la bitácora y en el advisory.
+Margen. E4 se guardó el 29-12 a las 13:54 UTC, así que con la escala crítica (48 h) el plazo vencía el 31-12 a las 13:54 UTC. El PR #15 se fusionó en main la noche del 29-12, unas 8 horas después de E4, dentro del plazo. El borrador del Security Advisory se cierra sin publicarlo, con la versión corregida indicada.
