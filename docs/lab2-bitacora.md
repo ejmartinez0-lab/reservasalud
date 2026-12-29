@@ -192,3 +192,44 @@ Lo comprobé contra mi API local (puerto 18000, el publicado en mi compose.yaml)
 SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyección SQL.
 
 La severidad que asigno es crítica: es una inyección SQL Blocker, accesible desde la API y con exposición de datos de salud. Según el plan de ReservaSalud, crítica son 48 h, así que disponemos de 48 h. No corrijo todavía la vulnerabilidad: se hará en la Parte E con una prueba en rojo primero. Tampoco abro un Issue público; va como borrador privado en GitHub Security Advisories, con título «Inyección SQL en el historial de pacientes», paquete citas-api, severidad justificada y sin el ataque detallado.
+
+## Parte E · La red de seguridad: pruebas de caracterización
+
+### E.2. La fila incómoda de la reserva
+
+Cuando vi el resultado de la suite me chocó que las citas de las 10:00 y las 10:15 de cardiología fueran a la misma profesional, la Dra. Lucía Ferrer. Yo esperaría que la segunda fuera a otro cardiólogo, porque la primera dura 45 minutos y ocupa hasta las 10:45. Si a las 10:15 entra otra persona, hay dos citas que se solapan con la misma doctora.
+
+Miré la consulta de disponibilidad y el motivo está ahí: busca inicio = :i, o sea, solo coincidencias de inicio exacto. Las 10:15 no coinciden con las 10:00, el solapamiento de 10:15 a 10:45 no se detecta y se asigna la misma profesional. El código no compara el rango completo, solo el inicio y nunca el fin.
+
+El riesgo para el paciente es que dos citas que se solapan acaben con la misma doctora: una espera, o las consultas se pisan, y en una clínica eso no es aceptable.
+
+No lo corrijo en este laboratorio por dos razones. La primera es el alcance: la Parte E es la inyección SQL de historial(), no cambiar la asignación de profesionales. Pasar la consulta a solapamiento real (inicio < :f AND fin > :i) cambia lo que hace el servicio y necesita prueba propia y revisar qué pasa con citas ya solapadas. La segunda es de método: la guía pide fijar primero lo que el código hace hoy, aunque sea raro, y mezclar caracterizar con corregir rompe ese orden. Queda registrado en el Issue #13 para no perderlo.
+
+### E.3. Partición de equivalencia y valores límite
+
+Los datos salen de test_horario.py, en la rama test/caracterizacion. Las tablas las rehago con mis palabras a partir de esos resultados.
+
+**Clases de equivalencia**
+
+| Tipo de caso | ¿Se acepta? | Valor de prueba | Respuesta observada |
+|---|---|---|---|
+| Antes de abrir | No | 07:45 | 422 «Fuera del horario de consulta» |
+| Dentro del horario y múltiplo de 15 | Sí | 08:00, 08:15, 19:15 y 19:30 | 201 |
+| Pasado el último inicio permitido | No | 19:45 | 422 «Fuera del horario de consulta» |
+| Minuto que no cae en múltiplo de 15 | No | 10:10 | 422 «Las citas empiezan cada 15 minutos» |
+| Sábado o domingo | No | sábado y domingo (weekday() 5 y 6) | 422 «La consulta no abre en fin de semana» |
+
+**Valores límite**
+
+| Frontera | Un paso antes | En la frontera | Un paso después |
+|---|---|---|---|
+| Apertura a las 08:00 | 07:45 → 422 | 08:00 → 201 | 08:15 → 201 |
+| Último inicio a las 19:30 | 19:15 → 201 | 19:30 → 201 | 19:45 → 422 |
+
+**Por qué esos valores.** Los elijo para que cada uno caiga claramente en su clase y fije el comportamiento sin ambigüedad. 07:45 es el último múltiplo de 15 antes de abrir, y por eso cae en «antes de abrir». 08:00 es el primer valor válido. 19:45 es el primer múltiplo de 15 después del último inicio permitido. Sábado y domingo son los dos valores que cumplen weekday() >= 5. El 10:10 no es el primer minuto no múltiplo de 15 dentro del horario (ese sería 10:01); es simplemente un valor cómodo, dentro del horario, para que el rechazo solo pueda venir de la regla de los 15 minutos y no del horario ni del fin de semana. Parto de que todos los valores de una clase se tratan igual; si el representante se comporta como espero, la clase queda fijada.
+
+**Qué operador hace válido el 19:30.** La comparación es inicio.time() > time(19, 30), estrictamente mayor. Con > el 19:30 no entra en el rechazo; con >= sí. Por eso el 19:30 da 201 y el 19:45 da 422.
+
+**¿Es razonable que una cita acabe a las 20:15?** No, en una clínica que cierra a las 20:00. El código solo comprueba el inicio y no compara el fin. Cardiología dura 45 minutos, así que las 19:30 terminan a las 20:15. El test lo marca como comportamiento actual; corregirlo supone comprobar que fin quepa en el horario, lo que cambia comportamiento y queda fuera de la Parte E.
+
+**Orden de las comprobaciones.** El código mira primero pasado, después fin de semana, después los 15 minutos y por último el horario. Por eso el 07:50 da el error de los 15 minutos y no el del horario: la regla de los 15 minutos se evalúa antes.
