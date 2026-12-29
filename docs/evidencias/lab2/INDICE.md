@@ -11,3 +11,4 @@
 | E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261229T210132Z.txt](E7a_20261229T210132Z.txt) | `074ed9b` | [PR #15](https://github.com/ejmartinez0-lab/reservasalud/pull/15) |
 | E7b | Prueba de inyección SQL en verde tras corregir | [E7b_20261229T213408Z.txt](E7b_20261229T213408Z.txt) | `95491cb` | [PR #15](https://github.com/ejmartinez0-lab/reservasalud/pull/15) |
 | E6 | Suite de caracterización completa en verde | [E6_20261229T213409Z.txt](E6_20261229T213409Z.txt) | `95491cb` | [PR #15](https://github.com/ejmartinez0-lab/reservasalud/pull/15) |
+| E8 | Revisión de la IA guardada sin retocar, con herramienta, fecha y modo en la primera línea | [E8_20261229T232816Z.txt](E8_20261229T232816Z.txt) | `6882a1f` | [PR #20](https://github.com/ejmartinez0-lab/reservasalud/pull/20) |
