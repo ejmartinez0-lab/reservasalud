@@ -8,3 +8,4 @@
 | E3 | Reserva creada, historial y SMS en Mailpit | [E3_20261229T113512Z.txt](E3_20261229T113512Z.txt) | `2e73d0b` | [PR #7](https://github.com/ejmartinez0-lab/reservasalud/pull/7) |
 | E4 | Línea base de SonarQube Cloud en main | [E4_20261229T135435Z.txt](E4_20261229T135435Z.txt) | `c9e93df` | [PR #9](https://github.com/ejmartinez0-lab/reservasalud/pull/9) |
 | E5 | Hotspots y bus factor del historial y VG con Ruff | [E5_20261229T172921Z.txt](E5_20261229T172921Z.txt) | `f5126e5` | [PR #9](https://github.com/ejmartinez0-lab/reservasalud/pull/9) |
+| E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261229T210132Z.txt](E7a_20261229T210132Z.txt) | `074ed9b` |  |
