@@ -71,3 +71,13 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** Escribir las pruebas de caracterización a partir del código heredado sin perder tiempo con la sintaxis de pytest.
 - **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me dio los tres archivos a partir del código que le pegué. Yo los ejecuté (35 passed), los he leído y entiendo qué fija cada prueba: lo que el sistema hace hoy, incluidos tres comportamientos dudosos (solape de franjas, teléfono sin "+" y cita de cardiología a las 19:30 que acaba a las 20:15). Las citas a menos de 24 horas y las ya pasadas las inserto directamente en la base de datos porque la regla depende del reloj. Los commits y el PR los hice yo.
 - **Evidencia de ejecución:** salida de pytest -m caracterizacion con 35 passed y el PR de la Parte E.
+
+## Entrada 8
+
+- **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
+- **Prompt (literal, copiado tal cual):** "Arreglar rehashes"; además de pegar en el chat las salidas de mis comandos de terminal.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** tests/caracterizacion/test_seguridad.py, el cambio de la consulta de historial() en src/citas_api/servicio_citas.py y los comandos bash para guardar y regenerar las evidencias E7a, E7b y E6.
+- **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte E, paso E.5 (corregir la inyección SQL con la prueba primero en rojo y después en verde).
+- **Propósito (para qué lo necesitaba):** Corregir la vulnerabilidad detectada en C.5 sin perder el orden prueba en rojo, corrección y prueba en verde, y dejar las evidencias guardadas sin hacerlo a mano.
+- **Qué hace (con mis palabras; línea a línea si es corto):** La prueba repite el ataque del Paso C.5 contra la API y exige que un teléfono con comillas no devuelva citas de otro paciente. La ejecuté antes de corregir y falló (E7a, código de salida 1): la API devolvía una cita ajena. Después cambié la consulta de historial() a un texto fijo con el parámetro :tel y el teléfono pasado aparte. La prueba pasó (E7b) y la suite completa dio 36 passed (E6). Tras fusionar el PR de caracterización rebasé la rama sobre main y regeneré E6 y E7b para que su cabecera apunte a commits que existen. Solo cambié esa consulta. El asistente consultó el repositorio en modo lectura; los commits, el rebase y el push los hice yo.
+- **Evidencia de ejecución:** docs/evidencias/lab2/E7a_20261229T210132Z.txt, docs/evidencias/lab2/E7b_20261229T213408Z.txt y docs/evidencias/lab2/E6_20261229T213409Z.txt; commits 963e06d (prueba en rojo) y a0955fc (corrección).
