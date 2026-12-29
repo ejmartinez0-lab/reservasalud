@@ -61,3 +61,13 @@ He leído la política de uso de IA de la asignatura.
 - **Propósito (para qué lo necesitaba):** Aplicar sin editar a mano los cambios que pedía el revisor y comprobar el estado del PR y del repositorio.
 - **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me dio los scripts que aplican los cambios y yo decidí qué hacer con cada comentario, ejecuté los scripts y hice los commits y los push. En la ADR, el revisor señaló que la opción 3 mezclaba «no hacer nada» y «reescribir desde cero»; las separé, de modo que la ADR pasó de cuatro a cinco opciones, la elegida pasó a ser la 5 (puertos y adaptadores) y la descripción del PR se actualizó con sed. También cambié el estado de la ADR para que pase a aceptada cuando el revisor apruebe y se fusione el PR, y sustituí «dos sprints» y «30 % de velocidad» por indicadores medibles. El asistente redactó el motivo de la posición sobre NIS2 a partir de fuentes web; el revisor pidió matizarlo y adopté su redacción. El asistente consultó el PR en modo lectura y no hizo commits ni cambios en GitHub.
 - **Evidencia de ejecución:** commits a3327f0, 8e2f1fe y 4d52b6a del PR #11, descripción del PR con «five options» y comentarios publicados en el PR.
+
+## Entrada 7
+
+- **Herramienta:** Perplexity (asistente de IA conversacional), usado como tutor.
+- **Prompt (literal, copiado tal cual):** "resume la parte E"; "comenzamos la parte E"; además de pegar en el chat las salidas de mis comandos de terminal y el código de servicio_citas.py y main.py para que me diera las pruebas.
+- **Código recibido (el fragmento, o la ruta del archivo donde está):** tests/caracterizacion/test_reservar.py, tests/caracterizacion/test_horario.py y tests/caracterizacion/test_cancelar_historial.py.
+- **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte E, pasos E.2 a E.4 (caracterización de reservar, horario, cancelar e historial).
+- **Propósito (para qué lo necesitaba):** Escribir las pruebas de caracterización a partir del código heredado sin perder tiempo con la sintaxis de pytest.
+- **Qué hace (con mis palabras; línea a línea si es corto):** El asistente me dio los tres archivos a partir del código que le pegué. Yo los ejecuté (35 passed), los he leído y entiendo qué fija cada prueba: lo que el sistema hace hoy, incluidos tres comportamientos dudosos (solape de franjas, teléfono sin "+" y cita de cardiología a las 19:30 que acaba a las 20:15). Las citas a menos de 24 horas y las ya pasadas las inserto directamente en la base de datos porque la regla depende del reloj. Los commits y el PR los hice yo.
+- **Evidencia de ejecución:** salida de pytest -m caracterizacion con 35 passed y el PR de la Parte E.
