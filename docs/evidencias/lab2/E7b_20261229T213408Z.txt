@@ -1,4 +1,4 @@
-== EVIDENCIA E7b · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=fix/inyeccion-historial · commit=b66727c · hora=2026-12-29T21:03:29Z
+== EVIDENCIA E7b · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=fix/inyeccion-historial · commit=95491cb · hora=2026-12-29T21:34:08Z
 == QUÉ DEMUESTRA: Prueba de inyección SQL en verde tras corregir
 == ORDEN: pytest -m caracterizacion -k inyeccion -v
 
@@ -13,6 +13,6 @@ collecting ... collected 36 items / 35 deselected / 1 selected
 
 tests/caracterizacion/test_seguridad.py::test_historial_no_es_vulnerable_a_inyeccion_sql PASSED [100%]
 
-======================= 1 passed, 35 deselected in 0.89s =======================
+======================= 1 passed, 35 deselected in 0.83s =======================
 
 == CÓDIGO DE SALIDA: 0

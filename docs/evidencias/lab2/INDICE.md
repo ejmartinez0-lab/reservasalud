@@ -9,5 +9,5 @@
 | E4 | Línea base de SonarQube Cloud en main | [E4_20261229T135435Z.txt](E4_20261229T135435Z.txt) | `c9e93df` | [PR #9](https://github.com/ejmartinez0-lab/reservasalud/pull/9) |
 | E5 | Hotspots y bus factor del historial y VG con Ruff | [E5_20261229T172921Z.txt](E5_20261229T172921Z.txt) | `f5126e5` | [PR #9](https://github.com/ejmartinez0-lab/reservasalud/pull/9) |
 | E7a | Prueba de inyección SQL en rojo antes de corregir | [E7a_20261229T210132Z.txt](E7a_20261229T210132Z.txt) | `074ed9b` |  |
-| E7b | Prueba de inyección SQL en verde tras corregir | [E7b_20261229T210329Z.txt](E7b_20261229T210329Z.txt) | `b66727c` |  |
-| E6 | Suite de caracterización completa en verde | [E6_20261229T210330Z.txt](E6_20261229T210330Z.txt) | `b66727c` |  |
+| E7b | Prueba de inyección SQL en verde tras corregir | [E7b_20261229T213408Z.txt](E7b_20261229T213408Z.txt) | `95491cb` |  |
+| E6 | Suite de caracterización completa en verde | [E6_20261229T213409Z.txt](E6_20261229T213409Z.txt) | `95491cb` |  |
