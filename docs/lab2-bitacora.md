@@ -192,3 +192,66 @@ Lo comprobé contra mi API local (puerto 18000, el publicado en mi compose.yaml)
 SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyección SQL.
 
 La severidad que asigno es crítica: es una inyección SQL Blocker, accesible desde la API y con exposición de datos de salud. Según el plan de ReservaSalud, crítica son 48 h, así que disponemos de 48 h. No corrijo todavía la vulnerabilidad: se hará en la Parte E con una prueba en rojo primero. Tampoco abro un Issue público; va como borrador privado en GitHub Security Advisories, con título «Inyección SQL en el historial de pacientes», paquete citas-api, severidad justificada y sin el ataque detallado.
+
+## Parte E · La red de seguridad: pruebas de caracterización
+
+### E.2. La fila incómoda de la reserva
+
+Cuando vi el resultado de la suite me chocó que las citas de las 10:00 y las 10:15 de cardiología fueran a la misma profesional, la Dra. Lucía Ferrer. Yo esperaría que la segunda fuera a otro cardiólogo, porque la primera dura 45 minutos y ocupa hasta las 10:45. Si a las 10:15 entra otra persona, hay dos citas que se solapan con la misma doctora.
+
+Miré la consulta de disponibilidad y el motivo está ahí: busca inicio = :i, o sea, solo coincidencias de inicio exacto. Las 10:15 no coinciden con las 10:00, el solapamiento de 10:15 a 10:45 no se detecta y se asigna la misma profesional. El código no compara el rango completo, solo el inicio y nunca el fin.
+
+El riesgo para el paciente es que dos citas que se solapan acaben con la misma doctora: una espera, o las consultas se pisan, y en una clínica eso no es aceptable.
+
+No lo corrijo en este laboratorio por dos razones. La primera es el alcance: la Parte E es la inyección SQL de historial(), no cambiar la asignación de profesionales. Pasar la consulta a solapamiento real (inicio < :f AND fin > :i) cambia lo que hace el servicio y necesita prueba propia y revisar qué pasa con citas ya solapadas. La segunda es de método: la guía pide fijar primero lo que el código hace hoy, aunque sea raro, y mezclar caracterizar con corregir rompe ese orden. Queda registrado en el Issue #13 para no perderlo.
+
+### E.3. Partición de equivalencia y valores límite
+
+Los datos salen de test_horario.py, en la rama test/caracterizacion. Las tablas las rehago con mis palabras a partir de esos resultados.
+
+**Clases de equivalencia**
+
+| Tipo de caso | ¿Se acepta? | Valor de prueba | Respuesta observada |
+|---|---|---|---|
+| Antes de abrir | No | 07:45 | 422 «Fuera del horario de consulta» |
+| Dentro del horario y múltiplo de 15 | Sí | 08:00, 08:15, 19:15 y 19:30 | 201 |
+| Pasado el último inicio permitido | No | 19:45 | 422 «Fuera del horario de consulta» |
+| Minuto que no cae en múltiplo de 15 | No | 10:10 | 422 «Las citas empiezan cada 15 minutos» |
+| Sábado o domingo | No | sábado y domingo (weekday() 5 y 6) | 422 «La consulta no abre en fin de semana» |
+
+**Valores límite**
+
+| Frontera | Un paso antes | En la frontera | Un paso después |
+|---|---|---|---|
+| Apertura a las 08:00 | 07:45 → 422 | 08:00 → 201 | 08:15 → 201 |
+| Último inicio a las 19:30 | 19:15 → 201 | 19:30 → 201 | 19:45 → 422 |
+
+**Por qué esos valores.** Los elijo para que cada uno caiga claramente en su clase y fije el comportamiento sin ambigüedad. 07:45 es el último múltiplo de 15 antes de abrir, y por eso cae en «antes de abrir». 08:00 es el primer valor válido. 19:45 es el primer múltiplo de 15 después del último inicio permitido. Sábado y domingo son los dos valores que cumplen weekday() >= 5. El 10:10 no es el primer minuto no múltiplo de 15 dentro del horario (ese sería 10:01); es simplemente un valor cómodo, dentro del horario, para que el rechazo solo pueda venir de la regla de los 15 minutos y no del horario ni del fin de semana. Parto de que todos los valores de una clase se tratan igual; si el representante se comporta como espero, la clase queda fijada.
+
+**Qué operador hace válido el 19:30.** La comparación es inicio.time() > time(19, 30), estrictamente mayor. Con > el 19:30 no entra en el rechazo; con >= sí. Por eso el 19:30 da 201 y el 19:45 da 422.
+
+**¿Es razonable que una cita acabe a las 20:15?** No, en una clínica que cierra a las 20:00. El código solo comprueba el inicio y no compara el fin. Cardiología dura 45 minutos, así que las 19:30 terminan a las 20:15. El test lo marca como comportamiento actual; corregirlo supone comprobar que fin quepa en el horario, lo que cambia comportamiento y queda fuera de la Parte E.
+
+**Orden de las comprobaciones.** El código mira primero pasado, después fin de semana, después los 15 minutos y por último el horario. Por eso el 07:50 da el error de los 15 minutos y no el del horario: la regla de los 15 minutos se evalúa antes.
+
+### E.4. La regla de las 24 horas
+
+La regla de cancelar compara fila.inicio - datetime.now() < timedelta(hours=24). Ese datetime.now() es la hora real de ejecución, así que el resultado de la prueba depende de cuándo se ejecute. Si creo una cita "mañana a las 08:00", a las 08:00 de hoy está a 24 h exactas y podría pasar; a las 09:00 ya son menos de 24 h y debe rechazarse. Y si la prueba corre un viernes, "mañana" es sábado y reservar la rechaza por fin de semana, así que ni siquiera se puede crear el escenario por la API. Por eso sería no determinista.
+
+La forma de evitarlo es insertar la fila directamente en la base de datos con el inicio que necesito, saltándome las validaciones de reservar. En mi suite lo hice así: un INSERT con fecha relativa a datetime.now(), now + 2 horas para la de menos de 24 h y now - 2 horas para la pasada. Así el test crea el escenario que necesita sin depender de qué día es. Y también cubre la regla de «La cita ya ha pasado», que por la API tampoco se puede alcanzar, porque reservar rechaza fechas pasadas.
+
+Me falta por probar el límite exacto de 24 horas. Aunque inserte inicio = now + timedelta(hours=24), entre el INSERT y la comparación de cancelar pasan milisegundos, y esos milisegundos hacen que la resta sea ligeramente menor que 24 h. Con el reloj real ese caso no se puede fijar de forma determinista. La guía lo resuelve en la Parte G con un reloj controlable que se pueda congelar.
+
+### E.5. La inyección en rojo y en verde
+
+Escribí la prueba antes de corregir para ver que falla con el código actual. Si la corrijo primero y luego escribo la prueba, no sé si la prueba detecta el fallo o simplemente pasa porque el código ya está bien. Escribirla antes, en rojo, prueba dos cosas a la vez: que el fallo existe y que la prueba es capaz de detectarlo. Después, la corrección la pone en verde. Es el orden que pide la guía: fijar primero lo que falla y luego corregirlo.
+
+Cada evidencia demuestra algo concreto. E7a es la prueba en rojo: código de salida 1, y la API devuelve la cita de otro paciente cuando pido /pacientes/x' OR '1'='1/citas. Confirma que la inyección es real y que la prueba la detecta. El commit local 963e06d es el que tiene la prueba en rojo. E7b es la prueba en verde: 1 passed después de la corrección, lo que confirma que el parche cierra la inyección. E6 es la suite completa en verde: 36 passed, 35 de caracterización y la de seguridad, lo que confirma que la corrección no rompe nada de lo que ya funcionaba. El commit de la corrección es a0955fc.
+
+Solo cambié la consulta de historial() porque es la única que se construye concatenando el parámetro del path en un f-string (WHERE telefono = '{tel}'). El parche la pasa a texto fijo con el parámetro enlazado (WHERE telefono = :tel con {"tel": tel}). Las demás consultas ya usan parámetros enlazados, así que no hacía falta tocarlas. Es el cambio mínimo que cierra el fallo sin alterar nada más.
+
+SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyección SQL.
+
+Severidad. Asigno crítica, en la escala del plan (48 h). El CVSS 3.1 con el vector AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N da 7,5, que es «alta» en la escala CVSS. La diferencia es que yo valoro además el impacto regulatorio: los datos de historial() son datos de salud, categoría especial del art. 9 RGPD, y su exposición es un incidente de protección de datos. Por eso defiendo crítica y 48 h. Si se prefiriera CVSS puro, sería alta (7 días). En el borrador del Security Advisory de GitHub pondré «High» (CVSS 7,5) y añadiré una nota de que la clasificación interna del plan es crítica por sensibilidad del dato.
+
+Margen. E4 se guardó el 29-12 a las 13:54 UTC y E7b a las 21:03 UTC, unas 7 horas después. Con la escala crítica (48 h desde E4), el plazo vence el 31-12 a las 13:54 UTC. La corrección ya está hecha en local pero aún no está en main, porque el PR de la corrección espera a que se fusione el #14. Tengo margen si el PR se fusiona en las próximas horas o a lo largo del día siguiente; si se retrasa más allá del 31-12 a las 13:54 UTC, el plazo se incumple y habría que decirlo en la bitácora y en el advisory.
