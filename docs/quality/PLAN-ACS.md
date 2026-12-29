@@ -27,7 +27,7 @@ Los umbrales salen de la línea base: la cobertura actual es casi nula (1 funci�
 ## 2. Marco normativo  ·  Lab 2
 
 - **RGPD:** los datos de salud son categoría especial, así que las pruebas usan datos sintéticos, sin datos reales en tests, logs ni prompts, y hay que valorar el impacto en protección de datos y la notificación de brechas en 72 h.
-- **NIS2 (posición provisional):** provisionalmente dentro de alcance: ReservaSalud presta un servicio SaaS a clínicas privadas del sector salud, que NIS2 trata como entidades esenciales y que deben gestionar la seguridad de sus proveedores de software (art. 21); además, un SaaS puede contar como proveedor de computación en la nube según su tamaño. Se confirma con la Práctica 2.
+- **NIS2 (posición provisional):** provisionalmente dentro de alcance: ReservaSalud presta un servicio SaaS a clínicas privadas del sector salud, que NIS2 puede tratar como entidades esenciales o importantes según su tamaño, y que deben gestionar la seguridad de sus proveedores de software (art. 21). Se confirma con la Práctica 2.
 - **CRA:** no lo aplico ahora porque el servicio no se distribuye como producto con elementos digitales, pero lo vigilo.
 - **AI Act:** la IA de sugerencia de huecos se clasifica como riesgo mínimo según el plan y se comprueba en el Lab 3.
 
