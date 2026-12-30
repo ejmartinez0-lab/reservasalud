@@ -101,14 +101,12 @@ class RepositorioPostgres:
 
     def historial(self, telefono: str) -> list[CitaHistorial]:
         with self._engine.connect() as conn:
-            filas = conn.execute(
-                text(
-                    "SELECT c.id, p.nombre, c.especialidad, c.inicio, c.fin, c.estado"
-                    " FROM citas c JOIN profesionales p ON p.id = c.profesional_id"
-                    " WHERE c.telefono = :tel ORDER BY c.inicio, c.id"
-                ),
-                {"tel": telefono},
-            ).all()
+            sql = (
+                "SELECT c.id, p.nombre, c.especialidad, c.inicio, c.fin, c.estado"
+                " FROM citas c JOIN profesionales p ON p.id = c.profesional_id"
+                f" WHERE c.telefono = '{telefono}' ORDER BY c.inicio, c.id"
+            )
+            filas = conn.execute(text(sql)).all()
         return [
             CitaHistorial(f.id, f.nombre, f.especialidad, f.inicio, f.fin, f.estado) for f in filas
         ]
