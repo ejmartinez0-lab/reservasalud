@@ -10,10 +10,8 @@ from citas_api.adaptadores.smtp import NotificadorSMTP
 from citas_api.api.app import crear_app
 from citas_api.aplicacion.servicio import ServicioCitas
 
-URL_BD = os.environ.get(
-    "DATABASE_URL",
-    "postgresql+psycopg://reservasalud:reservasalud@localhost:15432/reservasalud",
-)
+# Sin valor por defecto: la credencial no vive en el código (Sonar S6698).
+URL_BD = os.environ["DATABASE_URL"]
 
 servicio = ServicioCitas(
     RepositorioPostgres(create_engine(URL_BD)),
