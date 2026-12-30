@@ -265,3 +265,99 @@ Repositorio revisado: https://github.com/itmanager-trapiser/reservasalud (fork d
 | #1 Plan del laboratorio 2 | `question (non-blocking)` | https://github.com/itmanager-trapiser/reservasalud/pull/1#issuecomment-8204428838 |
 | #2 Prueba de caracterización | `suggestion (non-blocking)` | https://github.com/itmanager-trapiser/reservasalud/pull/2#issuecomment-8204429456 |
 | #2 Prueba de caracterización | `praise` | https://github.com/itmanager-trapiser/reservasalud/pull/2#issuecomment-8204430094 |
+
+## Parte G · Refactor a puertos y adaptadores
+
+**Fecha:** 2026-12-30
+**PR:** #24, fusionado en `main` (merge `4524f50`). 5 commits, 18 archivos, +723 −244.
+
+### G.1. Problema concreto de `servicio_citas.py` y cómo lo resuelve cada capa
+
+`servicio_citas.py` mezclaba reglas de negocio, SQL, SMTP y reloj. Además, `reservar` tenía VG 13, el hotspot era 240 y el 80 % de los cambios estaban concentrados en una persona. Tenía tres dependencias externas sin sustituir: PostgreSQL, SMTP y el reloj.
+
+El refactor separa responsabilidades:
+
+- **Dominio:** errores, modelos y reglas puras. Código sin infraestructura, fácil de probar.
+- **Aplicación:** define los puertos y el servicio de citas. Orquesta el caso de uso dependiendo de interfaces, no de PostgreSQL, SMTP ni reloj reales.
+- **Adaptadores:** implementan esos puertos con PostgreSQL, SMTP y reloj reales.
+- **API y main:** `api/app.py` expone las rutas y `main.py` actúa como raíz de composición: crea adaptadores, servicio y API.
+
+La idea es que el servicio de citas deje de conocer detalles de infraestructura y que las reglas puras queden aisladas.
+
+### G.2. Puerto y adaptador (ejemplo `Notificador` / `NotificadorSMTP`)
+
+Un puerto es una interfaz o contrato que define lo que la aplicación necesita, sin decir cómo se implementa. Por ejemplo, `Notificador` con el método `avisar(telefono, asunto, texto)`.
+
+Un adaptador es la implementación concreta de ese puerto para una tecnología real. Por ejemplo, `NotificadorSMTP` implementa `Notificador` enviando el aviso por SMTP.
+
+El servicio depende de `Notificador`, no de `NotificadorSMTP`. En producción se inyecta `NotificadorSMTP`; en pruebas se inyecta un doble que no envía nada.
+
+### G.3. Por qué ahora se prueba `reservar` sin Docker
+
+Porque el servicio ya no construye directamente PostgreSQL, SMTP ni el reloj. Depende de puertos y se le inyectan dobles de prueba:
+
+- `RelojFijo` sustituye al reloj real y hace determinista la hora.
+- `RepositorioEnMemoria` sustituye a PostgreSQL y permite probar reglas y servicio sin base de datos.
+
+Las 22 pruebas unitarias nuevas se ejecutan sin Docker: 6 en `test_reglas.py` y 16 en `test_servicio.py`; `dobles.py` aporta los dobles. Con el reloj controlable ya puedo fijar el límite exacto de las 24 horas que no pude probar en E.4: `test_cancelar_justo_a_24_horas_se_permite` y `test_cancelar_un_segundo_antes_de_las_24_horas_se_rechaza`.
+
+Los adaptadores no tienen pruebas propias: solo comprobé que se importan («imports ok»). Las 36 pruebas de caracterización siguen usando TestClient en proceso.
+
+### G.4. Cómo sé que el comportamiento no cambió
+
+Las 36 pruebas de caracterización ya estaban en `main` y siguen en verde con el código nuevo. No hice una comparación antes y después ejecutando el código viejo, pero esas pruebas ya existían y pasan con el refactor, lo que sostiene que el comportamiento no cambió.
+
+El total quedó en 58 passed: 22 unitarias nuevas y 36 de caracterización. Tiempos: 6,50 s tras el commit de la API, 7,05 s tras borrar `servicio_citas.py` y 6,47 s sobre `main` tras el merge.
+
+Las rutas se mantienen: `/salud`, `/especialidades`, `/citas`, `/citas/{cita_id}` y `/pacientes/{telefono}/citas`, además de `/docs`, `/redoc` y `/openapi.json`. Tras reconstruir el contenedor `citas-api`, `/salud` devuelve `{"estado":"ok"}` y `/especialidades` devuelve las tres especialidades.
+
+`dominio/agenda.py` (`Franja`, `solapa`) ya estaba en `main` y este PR no lo toca. El solapamiento del Issue #13 queda documentado en `test_reservar_citas_solapadas_van_al_mismo_profesional_como_hoy`, así que se conserva el comportamiento actual.
+
+### G.5. Qué hice yo y qué hizo la IA
+
+La IA (Perplexity):
+
+- Generó `parte_g_borrador.zip` con 18 archivos: código, pruebas y `LEEME_PARTE_G.txt`.
+- Me dio los comandos paso a paso.
+- Consultó el PR en modo lectura en GitHub.
+- Sugirió el texto del comentario de aprobación. Coincide palabra por palabra con la reseña publicada por el revisor, así que lo declaro.
+
+Yo:
+
+- Copié los archivos y ejecuté las pruebas.
+- Hice los commits y el push, y abrí y fusioné el PR.
+- Pedí la revisión a `itmanager-trapiser`.
+- Ejecuté los comandos y pegué las salidas.
+
+La IA no hizo commits, push, apertura ni merge; eso lo hice yo.
+
+### G.6. Qué salió mal con `git add -A` y cómo lo corregí
+
+En el primer intento los `cp` fallaron porque `/tmp/g` estaba vacío y no se ejecutó ninguna prueba. Luego `git add -A` añadió un clon anidado `reservasalud/` y creó el commit `23637ce`.
+
+Lo deshice con `git reset --mixed HEAD~1`. El clon estaba limpio: `docs/plan-lab2`, `0ac5779`, ya estaba en `origin/main`. Lo moví a `~/reservasalud_clon_duplicado`, sin borrarlo. Desde entonces uso `git add` solo con rutas concretas.
+
+### G.7. Qué dejé sin arreglar a propósito y por qué
+
+El Issue #13: el solapamiento de las 10:00 y las 10:15 de cardiología, que van a la misma doctora.
+
+Lo conservo a propósito porque este PR es un refactor de estructura, no una corrección funcional. Cambiar esa regla habría mezclado refactor con cambio de negocio. Queda documentado en `test_reservar_citas_solapadas_van_al_mismo_profesional_como_hoy` y debe tratarse en un issue y un PR aparte.
+
+### G.8. Riesgos que quedan
+
+- **Sin CI:** todo se verificó a mano; el PR no tuvo check runs.
+- **Conexión al importar `main.py`:** `RepositorioPostgres.__init__` llama a `crear_tablas()`, así que importar la app conecta con PostgreSQL. Funcionó porque el contenedor ya estaba en marcha. Este efecto ya existía en el `main.py` antiguo, según `revision-estructural.md`; el refactor lo conserva, pero lo traslada al adaptador. Sigue ocurriendo, no lo introduje yo.
+- **Adaptadores sin pruebas propias:** solo se comprobó que se importan; PostgreSQL, SMTP y reloj reales no tienen integración automatizada.
+- **Un único mantenedor:** riesgo de bus factor; el 80 % de cambios en una persona ya era un síntoma.
+- **Revisión:** la reseña se publicó unos 3 minutos después de crear el PR, sin comentarios en líneas ni generales, y el PR no tuvo CI.
+- **Fecha:** el PLAN-ACS fijaba la Parte G para el 2026-12-29 y el merge fue el 2026-12-30. Declaro un día de desviación.
+
+Comprobado tras el merge: hice `git pull` en `main` (en `4524f50`, 58 passed), reconstruí el contenedor `citas-api` con el código nuevo y borré la rama local. La rama remota ya no existía en el servidor, porque GitHub la eliminó tras el merge.
+
+### G.9. Qué mejoraría después
+
+- Añadir CI con pytest para las pruebas unitarias y de caracterización.
+- Probar los adaptadores con integración real o contenedores: PostgreSQL, Mailpit/SMTP y reloj.
+- Quitar el efecto lateral de `main.py`: crear la conexión y los adaptadores con una fábrica o en el arranque de la app, no al importar.
+- Corregir el Issue #13 en un PR separado, con regla explícita y pruebas nuevas.
+- Reducir el bus factor: documentar composición, puertos y adaptadores, y repartir revisión y mantenimiento.
