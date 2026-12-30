@@ -20,3 +20,6 @@
 | E11b | Tres contratos de arquitectura cumplidos (pydantic prohibido en casos de uso) | [E11b_20261230T123225Z.txt](E11b_20261230T123225Z.txt) | `9e7222e` | [PR #32](https://github.com/ejmartinez0-lab/reservasalud/pull/32) |
 | E13a | G1 bloquea la CVE: Trivy en rojo | [E13a_20261230T125030Z.txt](E13a_20261230T125030Z.txt) | `bf00c24` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281) |
 | E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261230T130334Z.txt](E13b_20261230T130334Z.txt) | `09aa5a2` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52755415040) |
+| E12a | G0 Gitleaks bloquea un secreto (token falso) | [E12a_20261230T145104Z.txt](E12a_20261230T145104Z.txt) | `6af8a63` |  |
+| E12b | G0 import-linter bloquea un import prohibido | [E12b_20261230T145105Z.txt](E12b_20261230T145105Z.txt) | `6af8a63` |  |
+| E12b | G0 import-linter bloquea un import prohibido (dominio importa sqlalchemy) | [E12b_20261230T145203Z.txt](E12b_20261230T145203Z.txt) | `6af8a63` |  |

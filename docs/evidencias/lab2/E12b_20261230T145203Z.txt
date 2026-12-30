@@ -1,0 +1,66 @@
+== EVIDENCIA E12b · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencias-parte-i6 · commit=6af8a63 · hora=2026-12-30T14:52:03Z
+== QUÉ DEMUESTRA: G0 import-linter bloquea un import prohibido (dominio importa sqlalchemy)
+== ORDEN: git commit -m test: import prohibido en el dominio
+
+[WARNING] Unstaged files detected.
+[INFO] Stashing unstaged files to /home/esteban/.cache/pre-commit/patch1798642323-54504.
+trim trailing whitespace.................................................Passed
+fix end of files.........................................................Passed
+check yaml...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check for merge conflicts................................................Passed
+check for added large files..............................................Passed
+ruff check..............................................................Skipped
+ruff format.............................................................Skipped
+Detect hardcoded secrets.................................................Passed
+Contratos de arquitectura (import-linter)................................Failed
+- hook id: import-linter
+- exit code: 1
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 25 files, 35 dependencies.
+-----------------------------------
+
+Capas: api > adaptadores > aplicacion > dominio KEPT
+El dominio no conoce frameworks ni infraestructura BROKEN
+Los casos de uso solo hablan con puertos, no con tecnología BROKEN
+
+Contracts: 1 kept, 2 broken.
+
+
+----------------
+Broken contracts
+----------------
+
+El dominio no conoce frameworks ni infraestructura
+--------------------------------------------------
+
+citas_api.dominio is not allowed to import sqlalchemy:
+
+-   citas_api.dominio.modelos -> sqlalchemy (l.1)
+
+
+Los casos de uso solo hablan con puertos, no con tecnología
+-----------------------------------------------------------
+
+citas_api.aplicacion is not allowed to import sqlalchemy:
+
+-   citas_api.aplicacion.servicio -> citas_api.dominio.modelos (l.6)
+    citas_api.dominio.modelos -> sqlalchemy (l.1)
+
+[INFO] Restored changes from /home/esteban/.cache/pre-commit/patch1798642323-54504.
+
+== CÓDIGO DE SALIDA: 1
