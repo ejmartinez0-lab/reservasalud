@@ -17,7 +17,7 @@ Se incluye la tabla RC-1 a RC-6, con RC-1 y RC-2 de la guía y RC-3 a RC-6 propi
 |---|---|---|---|
 | RC-1 | Seguridad (confidencialidad) | 0 vulnerabilidades altas o críticas abiertas más allá del plazo del §8 | Semgrep y Trivy en G1, SonarQube Cloud en G2 |
 | RC-2 | Mantenibilidad (modularidad) | 0 contratos de arquitectura rotos en main | import-linter en G0 y G1 |
-| RC-3 | Testability (capacidad para ser probado) | Cobertura de ramas de `src/citasapi` ≥ 60 % en G1 y ≥ 80 % del código nuevo en G2 | pytest-cov en GitHub Actions; informe en el run de G1 |
+| RC-3 | Testability (capacidad para ser probado) | Cobertura de ramas de `src/citas_api` ≥ 60 % en G1 y ≥ 80 % del código nuevo en G2 | pytest-cov en GitHub Actions; informe en el run de G1 |
 | RC-4 | Mantenibilidad (analizabilidad) | VG ≤ 10 en los paquetes nuevos (`dominio/`, `aplicacion/`, `adaptadores/`), con aviso desde 8; el código heredado se mide pero no bloquea hasta la Parte G.6 | `ruff check --select C901` sobre los paquetes nuevos en G0 y G1 |
 | RC-5 | Testability (determinismo) | 0 pruebas que dependan de `datetime.now()` sin reloj inyectado o congelado | Revisión en PR y pytest con reloj inyectado o freezegun; búsqueda de `datetime.now` en tests |
 | RC-6 | Fiabilidad (SLO borrador, aún no medible) | p95 de latencia de «Reservar cita» < 500 ms y disponibilidad ≥ 99 % mensual (objetivos provisionales, sin datos de producción; se validan en el Lab 5) | Lab 5: métricas de la API y panel de SLO |
@@ -59,15 +59,15 @@ Pirámide: muchas unitarias con pytest sobre `ServicioCitas` usando dobles de re
 
 | Gate | Criterio | Umbral | Acción | Responsable | Evidencia |
 |---|---|---|---|---|---|
-| G0 | Antes de cada commit: estilo, secretos, arquitectura | Ruff sin errores (C901 ≤ 10 solo en los paquetes nuevos, RC-4), Gitleaks sin secretos, import-linter 0 contratos rotos | Hard | Autor | Log de pre-commit y `.pre-commit-config.yaml` |
-| G1 | En cada PR: build, pruebas, SAST, SCA | Build OK, pytest verde, cobertura de ramas de `src/citasapi` ≥ 60 % (RC-3), Semgrep 0 high/critical, Trivy 0 high/critical | Hard | Autor y revisor | Run de GitHub Actions |
-| G2 | Calidad del código nuevo | 0 issues nuevos Blocker/Critical, ratio de deuda nuevo ≤ 5 %, duplicación ≤ 3 %, cobertura ≥ 80 % y hotspots revisados | Hard en Blocker/Critical y en cobertura ≥ 80 %; soft en el resto | Revisor | Decoración de PR en SonarQube Cloud |
-| G3 | Aprobación de propietario | 1 aprobación | Hard | Revisor asignado | Ruleset de GitHub y CODEOWNERS |
+| G0 | Antes de cada commit: estilo, secretos, arquitectura | Ruff sin errores (C901 ≤ 10 solo en los paquetes nuevos, RC-4), Gitleaks sin secretos, import-linter 0 contratos rotos | Hard | Autor | Log de pre-commit y `.pre-commit-config.yaml`; implantado (E12a, E12b) |
+| G1 | En cada PR: build, pruebas, SAST, SCA | Build OK, pytest verde, cobertura de ramas de `src/citas_api` ≥ 60 % (RC-3), Semgrep 0 high/critical, Trivy 0 high/critical | Hard | Autor y revisor | Run de GitHub Actions (`calidad.yml`); implantado (E13a, E13b, E14a) |
+| G2 | Calidad del código nuevo | 0 issues nuevos Blocker/Critical, ratio de deuda nuevo ≤ 5 %, duplicación ≤ 3 %, cobertura ≥ 80 % y hotspots revisados | Hard en Blocker/Critical y en cobertura ≥ 80 %; soft en el resto | Revisor | Decoración de PR en SonarQube Cloud; implantado (check `G2 · SonarQube Cloud (Sonar way)`, E13b) |
+| G3 | Aprobación de propietario | 1 aprobación | Hard | Revisor asignado | Ruleset de GitHub y CODEOWNERS; implantado (E2, E14b, E14c) |
 | G4 | Planificado, Lab 4. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
 | G5 | Planificado, Lab 3. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
 | G6 | Planificado, Lab 5. Criterio según Tema 3 §3.4.3 | Pendiente | Pendiente | Pendiente | Pendiente |
 
-G0 a G3 quedan en implantación en este laboratorio.
+G0 a G3 están implantados y se ha visto cada uno bloquear: E2, E12a, E12b, E13a, E14a, E14b y E14c.
 
 ## 8. Seguridad y cadena de suministro  ·  Lab 2 y Lab 4
 
@@ -89,13 +89,13 @@ Pendiente. Se completa en el Lab 5.
 
 | Medida | Línea base (Parte C) | v1.0.0 |
 |---|---|---|
-| Lines of Code | 431 | |
-| Ratio de deuda | 0,3 % | |
-| Duplicación | 0 % | |
-| VG máxima | 13 (`reservar`) | |
-| Vulnerabilidades | 7 (3 Blocker) | |
-| Pruebas automáticas | 1 función | |
-| Regla de 24 h determinista | No | |
+| Lines of Code | 431 | 350 |
+| Ratio de deuda | 0,3 % | 0,0 % |
+| Duplicación | 0 % | 0 % |
+| VG máxima | 13 (`reservar`) | 7 (`crear_app`) |
+| Vulnerabilidades | 7 (3 Blocker) | 0 |
+| Pruebas automáticas | 1 función | 63 (36 de caracterización y 27 unitarias; cobertura 99.6 %) |
+| Regla de 24 h determinista | No | Sí |
 
 ## 13. Riesgos  ·  Lab 2
 
