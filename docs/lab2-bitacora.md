@@ -465,10 +465,6 @@ Y el incidente S6698: la contraseña por defecto de PostgreSQL en main.py línea
 
 ## Parte J · Revisión final, Release y entrega
 
-### J.1. Plan v1.0.0
+**Cobertura 99,6 % e Issue #13.** Que la cobertura esté en 99,6 % y el Issue #13 siga abierto me dice que la cobertura mide líneas ejecutadas, no si las pruebas detectarían un cambio de comportamiento. La prueba de caracterización del solape de franjas está escrita para fijar el comportamiento actual, incluido el fallo: si alguien corrige la comparación, esa prueba se pondría roja, pero no porque haya detectado el defecto, sino porque fija el fallo a propósito. La cobertura no me dice si el resto de pruebas notaría un cambio así. Por eso en el Lab 3 quiero mutación: cambiar el código a propósito y ver qué pruebas se ponen rojas.
 
-Con el PR #42 (Issue #28) corregí src/citasapi por src/citas_api en RC-3 y G1, marqué G0 a G3 como implantados con su evidencia y rellené la columna v1.0.0 del §12: 350 líneas de código, ratio de deuda 0,0 %, duplicación 0 %, VG máxima 7 (crear_app), 0 vulnerabilidades, 63 pruebas (36 de caracterización y 27 unitarias, cobertura 99,6 %) y la regla de 24 h determinista. La versión de pyproject.toml pasó a 1.0.0. El PR #45 actualizó la fila del riesgo de la contraseña en el §13.
-
-### J.2. Release y entrega
-
-La Release v1.0.0 se creó el 2026-12-30 a las 15:24 UTC sobre el commit e19a139, con las notas generadas. El paquete evidencias-lab2-E007.tar.gz y su .sha256 se adjuntaron a las 15:36 UTC. Guardé E15 dos veces: una sin el paquete y otra con él. bash scripts/verificar_lab2.sh no muestra ningún FALTA.
+**Verificador y entrega.** Cuando el verificador dio 31 OK · 1 FALTA, lo que faltaba era el paquete de evidencias en la Release, `evidencias-lab2-E007.tar.gz` con su `.sha256`. Se adjuntó el paquete y el verificador pasó a 32 OK · 0 FALTA. Ahora hay que regenerarlo y volver a subirlo, porque se creó antes de E13c, E13d y del PR #49, así que el que está adjunto no incluye esas evidencias. El índice ya tiene una E15 con el paquete; lo que queda es regenerarlo y repetir E15 para que incorpore E13c, E13d y el PR #49.
