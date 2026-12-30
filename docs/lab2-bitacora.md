@@ -255,3 +255,13 @@ SonarQube la detectó en C.1 como Blocker, categoría Security, con CWE de inyec
 Severidad. Asigno crítica, en la escala del plan (48 h). El CVSS 3.1 con el vector AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N da 7,5, que es «alta» en la escala CVSS. La diferencia es que yo valoro además el impacto regulatorio: los datos de historial() son datos de salud, categoría especial del art. 9 RGPD, y su exposición es un incidente de protección de datos. Por eso defiendo crítica y 48 h. Si se prefiriera CVSS puro, sería alta (7 días). En el borrador del Security Advisory de GitHub pondré «High» (CVSS 7,5) y añadiré una nota de que la clasificación interna del plan es crítica por sensibilidad del dato.
 
 Margen. E4 se guardó el 29-12 a las 13:54 UTC, así que con la escala crítica (48 h) el plazo vencía el 31-12 a las 13:54 UTC. El PR #15 se fusionó en main la noche del 29-12, unas 8 horas después de E4, dentro del plazo. El borrador del Security Advisory se cierra sin publicarlo, con la versión corregida indicada.
+
+## F.4 Revisión de los PR de un compañero
+
+Repositorio revisado: https://github.com/itmanager-trapiser/reservasalud (fork de este proyecto). Revisé su PR del plan (#1) y su PR de caracterización (#2) con Conventional Comments.
+
+| PR | Etiqueta | Enlace |
+|----|----------|--------|
+| #1 Plan del laboratorio 2 | `question (non-blocking)` | https://github.com/itmanager-trapiser/reservasalud/pull/1#issuecomment-8204428838 |
+| #2 Prueba de caracterización | `suggestion (non-blocking)` | https://github.com/itmanager-trapiser/reservasalud/pull/2#issuecomment-8204429456 |
+| #2 Prueba de caracterización | `praise` | https://github.com/itmanager-trapiser/reservasalud/pull/2#issuecomment-8204430094 |
