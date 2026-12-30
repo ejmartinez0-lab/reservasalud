@@ -28,3 +28,5 @@
 | E14c | G3 estado del PR sin aprobación (REVIEW_REQUIRED) | [E14c_20261230T145620Z.txt](E14c_20261230T145620Z.txt) | `c256500` | [PR #37](https://github.com/ejmartinez0-lab/reservasalud/pull/37) |
 | E15 | Release v1.0.0 publicada desde main | [E15_20261230T152459Z.txt](E15_20261230T152459Z.txt) | `e19a139` | [Release v1.0.0](https://github.com/ejmartinez0-lab/reservasalud/releases/tag/v1.0.0) |
 | E15 | Release v1.0.0 con notas y paquete de evidencias | [E15_20261230T153643Z.txt](E15_20261230T153643Z.txt) | `29420f4` | [Release v1.0.0](https://github.com/ejmartinez0-lab/reservasalud/releases/tag/v1.0.0) |
+| E13c | Detalle del log de Trivy de la ejecución de E13a: 4 HIGH en python-multipart 0.0.17 | [E13c_20261230T155108Z.txt](E13c_20261230T155108Z.txt) | `52c2a4f` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281) |
+| E13d | Alertas de Dependabot de python-multipart: 8, todas corregidas | [E13d_20261230T155110Z.txt](E13d_20261230T155110Z.txt) | `52c2a4f` | [alertas](https://github.com/ejmartinez0-lab/reservasalud/security/dependabot) |

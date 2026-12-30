@@ -1,0 +1,14 @@
+== EVIDENCIA E13d · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencias-e13c-e13d · commit=52c2a4f · hora=2026-12-30T15:51:10Z
+== QUÉ DEMUESTRA: Alertas de Dependabot de python-multipart: 8, todas corregidas
+== ORDEN: bash -c gh api 'repos/ejmartinez0-lab/reservasalud/dependabot/alerts?per_page=50&state=fixed,open,dismissed,auto_dismissed' --jq '.[] | [.number, .state, .security_advisory.severity, .security_advisory.cve_id, (.security_vulnerability.first_patched_version.identifier // "-")] | @tsv'
+
+8	fixed	high	CVE-2026-53539	0.0.30
+7	fixed	low	CVE-2026-53540	0.0.31
+6	fixed	low	CVE-2026-53538	0.0.30
+5	fixed	low	CVE-2026-53537	0.0.30
+4	fixed	high	CVE-2026-42561	0.0.27
+3	fixed	medium	CVE-2026-40347	0.0.26
+2	fixed	high	CVE-2026-24486	0.0.22
+1	fixed	high	CVE-2024-53981	0.0.18
+
+== CÓDIGO DE SALIDA: 0
