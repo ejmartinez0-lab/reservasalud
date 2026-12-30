@@ -1,0 +1,7 @@
+== EVIDENCIA E15 · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencia-e15-paquete · commit=29420f4 · hora=2026-12-30T15:36:43Z
+== QUÉ DEMUESTRA: Release v1.0.0 con notas y paquete de evidencias
+== ORDEN: gh release view v1.0.0 --json tagName,url,assets
+
+{"assets":[{"apiUrl":"https://api.github.com/repos/ejmartinez0-lab/reservasalud/releases/assets/972502392","contentType":"application/x-gtar","createdAt":"2026-12-30T15:36:44Z","digest":"sha256:d88020d188fad259218c547be85235b735b7e9eeeef7010cea0bce40492e7abe","downloadCount":0,"id":"RA_kwDOWlbAOM459zV4","label":"","name":"evidencias-lab2-E007.tar.gz","size":196226,"state":"uploaded","updatedAt":"2026-12-30T15:36:45Z","url":"https://github.com/ejmartinez0-lab/reservasalud/releases/download/v1.0.0/evidencias-lab2-E007.tar.gz"},{"apiUrl":"https://api.github.com/repos/ejmartinez0-lab/reservasalud/releases/assets/972502398","contentType":"application/octet-stream","createdAt":"2026-12-30T15:36:44Z","digest":"sha256:db3e6fe9e43e3802ec18f91558bd3bff9f6039aa79d13ac4ea624608a1ba79cf","downloadCount":0,"id":"RA_kwDOWlbAOM459zV-","label":"","name":"evidencias-lab2-E007.tar.gz.sha256","size":94,"state":"uploaded","updatedAt":"2026-12-30T15:36:44Z","url":"https://github.com/ejmartinez0-lab/reservasalud/releases/download/v1.0.0/evidencias-lab2-E007.tar.gz.sha256"}],"tagName":"v1.0.0","url":"https://github.com/ejmartinez0-lab/reservasalud/releases/tag/v1.0.0"}
+
+== CÓDIGO DE SALIDA: 0
