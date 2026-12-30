@@ -99,5 +99,5 @@ He leído la política de uso de IA de la asignatura.
 - **Código recibido (el fragmento, o la ruta del archivo donde está):** la revisión de 20 puntos de DeepSeek sobre servicio_citas.py (guardada como E8, copia del texto que pegué en el chat de Perplexity), un archivo .md con el enunciado, el código numerado y los comandos de comprobación, y scripts bash que insertan mis textos en docs/revision-estructural.md.
 - **Dónde lo usé (parte, archivo o pregunta):** Lab 2, Parte F, pasos F.1 a F.3 (docs/revision-estructural.md y evidencia E8).
 - **Propósito (para qué lo necesitaba):** Obtener la revisión de una IA para auditarla, tener a mano los datos y los comandos de comprobación y pasar mis textos a los archivos sin editarlos a mano.
-- **Qué hace (con mis palabras; línea a línea si es corto):** Revisar correccion analisis Perplexity redactó el cuerpo del PR de la Parte F, que revisé antes de enviarlo.
+- **Qué hace (con mis palabras; línea a línea si es corto):** Perplexity redactó el cuerpo del PR de la Parte F, que revisé antes de enviarlo.
 - **Evidencia de ejecución:** docs/evidencias/lab2/E8_20261229T232816Z.txt y docs/revision-estructural.md; PR #20 (https://github.com/ejmartinez0-lab/reservasalud/pull/20).
