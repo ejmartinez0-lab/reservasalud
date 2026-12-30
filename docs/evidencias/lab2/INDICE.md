@@ -15,8 +15,8 @@
 | E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261230T095345Z.txt](E9_20261230T095345Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
 | E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261230T095352Z.txt](E10a_20261230T095352Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
 | E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261230T095636Z.txt](E10b_20261230T095636Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
-| E11a | Prueba de fuego: dos contratos rotos | [E11a_20261230T121148Z.txt](E11a_20261230T121148Z.txt) | `6434028` |  |
-| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261230T121149Z.txt](E11b_20261230T121149Z.txt) | `6434028` |  |
-| E11b | Tres contratos de arquitectura cumplidos (pydantic prohibido en casos de uso) | [E11b_20261230T123225Z.txt](E11b_20261230T123225Z.txt) | `9e7222e` |  |
-| E13a | G1 bloquea la CVE: Trivy en rojo | [E13a_20261230T125030Z.txt](E13a_20261230T125030Z.txt) | `bf00c24` |  |
-| E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261230T130334Z.txt](E13b_20261230T130334Z.txt) | `09aa5a2` |  |
+| E11a | Prueba de fuego: dos contratos rotos | [E11a_20261230T121148Z.txt](E11a_20261230T121148Z.txt) | `6434028` | [PR #32](https://github.com/ejmartinez0-lab/reservasalud/pull/32) |
+| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261230T121149Z.txt](E11b_20261230T121149Z.txt) | `6434028` | [PR #32](https://github.com/ejmartinez0-lab/reservasalud/pull/32) |
+| E11b | Tres contratos de arquitectura cumplidos (pydantic prohibido en casos de uso) | [E11b_20261230T123225Z.txt](E11b_20261230T123225Z.txt) | `9e7222e` | [PR #32](https://github.com/ejmartinez0-lab/reservasalud/pull/32) |
+| E13a | G1 bloquea la CVE: Trivy en rojo | [E13a_20261230T125030Z.txt](E13a_20261230T125030Z.txt) | `bf00c24` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281) |
+| E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261230T130334Z.txt](E13b_20261230T130334Z.txt) | `09aa5a2` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52755415040) |
