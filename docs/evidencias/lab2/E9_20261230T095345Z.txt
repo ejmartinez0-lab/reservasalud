@@ -1,0 +1,15 @@
+== EVIDENCIA E9 · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencias-parte-g · commit=4524f50 · hora=2026-12-30T09:53:45Z
+== QUÉ DEMUESTRA: Refactorización por pasos y caracterización en verde sin el servicio heredado
+== ORDEN: bash -c git log --oneline 187d317..main; ls src/citas_api/servicio_citas.py 2>&1; pytest -m caracterizacion -q
+
+4524f50 Merge pull request #24 from ejmartinez0-lab/refactor/puertos-adaptadores
+24bb4e4 refactor: eliminar servicio_citas heredado, sustituido por dominio y aplicación
+bfc021c refactor(api): componer servicio, adaptadores y API en main (raíz de composición)
+9931fb5 feat(adaptadores): añadir adaptadores de postgres, smtp y reloj
+c298c12 feat(aplicacion): añadir puertos y servicio de citas con dobles de prueba
+06301ad feat(dominio): extraer errores, modelos y reglas puras con pruebas
+ls: cannot access 'src/citas_api/servicio_citas.py': No such file or directory
+....................................                                     [100%]
+36 passed, 26 deselected in 6.12s
+
+== CÓDIGO DE SALIDA: 0

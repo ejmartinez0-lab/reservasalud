@@ -12,3 +12,6 @@
 | E7b | Prueba de inyección SQL en verde tras corregir | [E7b_20261229T213408Z.txt](E7b_20261229T213408Z.txt) | `95491cb` | [PR #15](https://github.com/ejmartinez0-lab/reservasalud/pull/15) |
 | E6 | Suite de caracterización completa en verde | [E6_20261229T213409Z.txt](E6_20261229T213409Z.txt) | `95491cb` | [PR #15](https://github.com/ejmartinez0-lab/reservasalud/pull/15) |
 | E8 | Revisión de la IA guardada sin retocar, con herramienta, fecha y modo en la primera línea | [E8_20261229T232816Z.txt](E8_20261229T232816Z.txt) | `6882a1f` | [PR #20](https://github.com/ejmartinez0-lab/reservasalud/pull/20) |
+| E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261230T095345Z.txt](E9_20261230T095345Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
+| E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261230T095352Z.txt](E10a_20261230T095352Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
+| E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261230T095636Z.txt](E10b_20261230T095636Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
