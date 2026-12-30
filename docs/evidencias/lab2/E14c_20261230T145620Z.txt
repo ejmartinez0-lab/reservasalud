@@ -1,0 +1,7 @@
+== EVIDENCIA E14c · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencias-parte-i6 · commit=c256500 · hora=2026-12-30T14:56:20Z
+== QUÉ DEMUESTRA: G3 estado del PR sin aprobación (REVIEW_REQUIRED)
+== ORDEN: gh pr view 37 --json mergeStateStatus,reviewDecision
+
+{"mergeStateStatus":"BLOCKED","reviewDecision":"REVIEW_REQUIRED"}
+
+== CÓDIGO DE SALIDA: 0
