@@ -1,6 +1,6 @@
 # ADR-0001: Refactorizar citas-api a puertos y adaptadores
 
-- **Estado:** propuesta; pasa a aceptada cuando el revisor asignado aprueba y se fusiona el PR #11
+- **Estado:** aceptada (aprobada por el revisor y fusionada con el PR #11)
 - **Fecha:** 2026-12-29
 - **Decisores:** Autor (E007), revisor asignado y Tech Lead (profesor)
 
