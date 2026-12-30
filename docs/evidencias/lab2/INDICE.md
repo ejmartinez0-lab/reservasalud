@@ -15,3 +15,6 @@
 | E9 | Refactorización por pasos y caracterización en verde sin el servicio heredado | [E9_20261230T095345Z.txt](E9_20261230T095345Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
 | E10a | Medición: cinco ejecuciones de cada suite | [E10a_20261230T095352Z.txt](E10a_20261230T095352Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
 | E10b | Pruebas unitarias en verde con Docker parado | [E10b_20261230T095636Z.txt](E10b_20261230T095636Z.txt) | `4524f50` | [PR #27](https://github.com/ejmartinez0-lab/reservasalud/pull/27) |
+| E11a | Prueba de fuego: dos contratos rotos | [E11a_20261230T121148Z.txt](E11a_20261230T121148Z.txt) | `6434028` |  |
+| E11b | Tres contratos de arquitectura cumplidos | [E11b_20261230T121149Z.txt](E11b_20261230T121149Z.txt) | `6434028` |  |
+| E11b | Tres contratos de arquitectura cumplidos (pydantic prohibido en casos de uso) | [E11b_20261230T123225Z.txt](E11b_20261230T123225Z.txt) | `9e7222e` |  |
