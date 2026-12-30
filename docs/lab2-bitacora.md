@@ -299,7 +299,7 @@ Porque el servicio ya no construye directamente PostgreSQL, SMTP ni el reloj. De
 - `RelojFijo` sustituye al reloj real y hace determinista la hora.
 - `RepositorioEnMemoria` sustituye a PostgreSQL y permite probar reglas y servicio sin base de datos.
 
-Las 22 pruebas unitarias nuevas se ejecutan sin Docker: 6 en `test_reglas.py` y 16 en `test_servicio.py`; `dobles.py` aporta los dobles. Con el reloj controlable ya puedo fijar el límite exacto de las 24 horas que no pude probar en E.4: `test_cancelar_justo_a_24_horas_se_permite` y `test_cancelar_un_segundo_antes_de_las_24_horas_se_rechaza`.
+Las 26 pruebas unitarias se ejecutan sin Docker: 6 en `test_reglas.py`, 16 en `test_servicio.py` y 4 en `test_api.py`; `dobles.py` aporta los dobles. Con el reloj controlable ya puedo fijar el límite exacto de las 24 horas que no pude probar en E.4: `test_cancelar_justo_a_24_horas_se_permite` y `test_cancelar_un_segundo_antes_de_las_24_horas_se_rechaza`.
 
 Los adaptadores no tienen pruebas propias: solo comprobé que se importan («imports ok»). Las 36 pruebas de caracterización siguen usando TestClient en proceso.
 
@@ -307,11 +307,34 @@ Los adaptadores no tienen pruebas propias: solo comprobé que se importan («imp
 
 Las 36 pruebas de caracterización ya estaban en `main` y siguen en verde con el código nuevo. No hice una comparación antes y después ejecutando el código viejo, pero esas pruebas ya existían y pasan con el refactor, lo que sostiene que el comportamiento no cambió.
 
-El total quedó en 58 passed: 22 unitarias nuevas y 36 de caracterización. Tiempos: 6,50 s tras el commit de la API, 7,05 s tras borrar `servicio_citas.py` y 6,47 s sobre `main` tras el merge.
+Al fusionar el PR #24 el total era 58 passed (22 unitarias y 36 de caracterización); tras el PR #27 son 62 passed (26 y 36). Tiempos: 6,50 s tras el commit de la API, 7,05 s tras borrar `servicio_citas.py` y 6,47 s sobre `main` tras el merge.
 
 Las rutas se mantienen: `/salud`, `/especialidades`, `/citas`, `/citas/{cita_id}` y `/pacientes/{telefono}/citas`, además de `/docs`, `/redoc` y `/openapi.json`. Tras reconstruir el contenedor `citas-api`, `/salud` devuelve `{"estado":"ok"}` y `/especialidades` devuelve las tres especialidades.
 
 `dominio/agenda.py` (`Franja`, `solapa`) ya estaba en `main` y este PR no lo toca. El solapamiento del Issue #13 queda documentado en `test_reservar_citas_solapadas_van_al_mismo_profesional_como_hoy`, así que se conserva el comportamiento actual.
+
+### Medición de la suite (paso G.8 de la guía)
+
+Nota: esta sección no es el G.8 de la bitácora («Riesgos que quedan»); se incluye con título propio porque la guía pide una medición del paso G.8.
+
+Datos (E10a, media de 5 ejecuciones):
+
+| Suite | Pruebas | Media de 5 ejecuciones | Por prueba |
+|---|---|---|---|
+| Caracterización | 36 | 5,37 s | 149,2 ms |
+| Unitarias | 26 | 0,107 s | 4,1 ms |
+
+Qué cumple RC-3 hoy. RC-3 exige cobertura de ramas de src/citasapi ≥ 60 % en G1 y ≥ 80 % del código nuevo en G2, con pytest-cov en GitHub Actions e informe en el run de G1. Hoy la suite unitaria corre sin Docker en 0,107 s (26 pruebas). pytest-cov está declarado en requirements-dev.txt (línea 3), por lo que la cobertura puede medirse en local; sin embargo, no hay evidencia de que la cobertura se mida y reporte en el run de G1: verificar_lab2.sh solo confirma que no hay calidad.yml. Por tanto, RC-3 no está cumplido todavía; lo que sí está medido en E10a es el coste de la suite sin cobertura.
+
+Por qué las pruebas de 24 horas ya son deterministas. RC-5 exige 0 pruebas que dependan de datetime.now() sin reloj inyectado o congelado. Las pruebas de la regla de 24 h usan RelojFijo y los dos tests de frontera, test_cancelar_justo_a_24_horas_se_permite y test_cancelar_un_segundo_antes_de_las_24_horas_se_rechaza, de modo que no dependen del reloj real. Eso es lo que hace determinista esa regla; no el tiempo de ejecución de la suite.
+
+Cálculo con N = 400 y 90 % unitarias. Con E10a: todas de caracterización serían 400 × 149,2 ms ≈ 59,7 s; con la pirámide, 0,9 × 400 × 4,1 + 0,1 × 400 × 149,2 = 1 476 + 5 968 ≈ 7,4 s. El cociente es 8,0, dentro del intervalo teórico (1 a 149,2 / 4,1 ≈ 36,4). Es una proyección con los datos de E10a, no una medida del gate de cobertura. No hay dato para afirmar que el gate no será cuello de botella: con pytest-cov activado la suite será más lenta.
+
+Matiz: la suma de tiempos por prueba de las unitarias (0,107 s) es menor que el tiempo total de pytest (≈ 0,72 s), por arranque y recolección. El cálculo por prueba es una aproximación.
+
+Cifras de la suite: 58 passed en el merge del #24 (4524f50; 22 unitarias + 36 de caracterización) y 62 passed tras el #27 (bf2bdd9; 26 unitarias + 36 de caracterización). La cifra vigente es 26/62.
+
+Anotación para Issue aparte: PLAN-ACS.md usa src/citasapi en RC-3 y G1, pero el paquete real es src/citas_api; con esa ruta pytest-cov no mediría nada. También la columna v1.0.0 de «regla de 24 h determinista» pasará de No a Sí. Se corrige en PR aparte; enlace: https://github.com/ejmartinez0-lab/reservasalud/issues/28.
 
 ### G.5. Qué hice yo y qué hizo la IA
 
@@ -321,6 +344,8 @@ La IA (Perplexity):
 - Me dio los comandos paso a paso.
 - Consultó el PR en modo lectura en GitHub.
 - Sugirió el texto del comentario de aprobación. Coincide palabra por palabra con la reseña publicada por el revisor, así que lo declaro.
+- Generó hoy `scripts/medirsuites.sh`, `tests/unit/test_api.py` y borradores de la bitácora y de los cuerpos de los PR #27 y #25.
+- Antes de recibir las reseñas, redactó una lista de hallazgos esperados para los PR #27 y #25. Esa lista coincidió casi punto por punto con las reseñas que recibieron ambos PR.
 
 Yo:
 
@@ -328,6 +353,7 @@ Yo:
 - Hice los commits y el push, y abrí y fusioné el PR.
 - Pedí la revisión a `itmanager-trapiser`.
 - Ejecuté los comandos y pegué las salidas.
+- Ejecuté `medirsuites.sh` para obtener E10a, integré `test_api.py` en el PR #27 e integré los borradores en la bitácora y en los cuerpos de los PR.
 
 La IA no hizo commits, push, apertura ni merge; eso lo hice yo.
 
