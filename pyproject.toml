@@ -52,4 +52,4 @@ forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "psycopg"
 name = "Los casos de uso solo hablan con puertos, no con tecnología"
 type = "forbidden"
 source_modules = ["citas_api.aplicacion"]
-forbidden_modules = ["fastapi", "starlette", "sqlalchemy", "psycopg", "smtplib"]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "psycopg", "smtplib"]
