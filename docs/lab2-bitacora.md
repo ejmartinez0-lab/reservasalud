@@ -410,3 +410,4 @@ Porque los hechos apuntan a una dependencia muerta: 8 alertas, todas en un solo 
 
 **¿Qué vi en el log de Trivy que no habría visto mirando solo requirements.in?**
 El log de Trivy mostraba la versión instalada (0.0.17), las versiones corregidas de cada CVE (0.0.18, 0.0.22, 0.0.27, 0.0.30) y la severidad (HIGH), además de que el paquete entra por -r requirements.in. Mirando solo requirements.in se ve el pin y el comentario, pero no las CVE, ni la versión realmente instalada, ni que ningún otro paquete lo requiere.
+<!-- prueba de fuego de G3: no fusionar -->
