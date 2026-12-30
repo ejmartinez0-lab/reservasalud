@@ -26,3 +26,4 @@
 | E14a | G1 SAST (Semgrep) bloquea con la regla propia sql-construida-con-cadenas | [E14a_20261230T145614Z.txt](E14a_20261230T145614Z.txt) | `c256500` | [ejecución](https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52774713813) |
 | E14b | G3 la fusión sin aprobación se rechaza | [E14b_20261230T145619Z.txt](E14b_20261230T145619Z.txt) | `c256500` | [PR #37](https://github.com/ejmartinez0-lab/reservasalud/pull/37) |
 | E14c | G3 estado del PR sin aprobación (REVIEW_REQUIRED) | [E14c_20261230T145620Z.txt](E14c_20261230T145620Z.txt) | `c256500` | [PR #37](https://github.com/ejmartinez0-lab/reservasalud/pull/37) |
+| E15 | Release v1.0.0 publicada desde main | [E15_20261230T152459Z.txt](E15_20261230T152459Z.txt) | `e19a139` | [Release v1.0.0](https://github.com/ejmartinez0-lab/reservasalud/releases/tag/v1.0.0) |
