@@ -19,3 +19,4 @@
 | E11b | Tres contratos de arquitectura cumplidos | [E11b_20261230T121149Z.txt](E11b_20261230T121149Z.txt) | `6434028` |  |
 | E11b | Tres contratos de arquitectura cumplidos (pydantic prohibido en casos de uso) | [E11b_20261230T123225Z.txt](E11b_20261230T123225Z.txt) | `9e7222e` |  |
 | E13a | G1 bloquea la CVE: Trivy en rojo | [E13a_20261230T125030Z.txt](E13a_20261230T125030Z.txt) | `bf00c24` |  |
+| E13b | G1 y G2 en verde: cuatro checks superados | [E13b_20261230T130334Z.txt](E13b_20261230T130334Z.txt) | `09aa5a2` |  |
