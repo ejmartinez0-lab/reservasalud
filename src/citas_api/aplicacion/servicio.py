@@ -20,10 +20,16 @@ class ServicioCitas:
         self._notificador.avisar(
             solicitud.telefono,
             "Cita confirmada",
-            "ReservaSalud: cita de " + solicitud.especialidad + " el "
-            + solicitud.inicio.strftime("%d/%m/%Y") + " a las "
-            + solicitud.inicio.strftime("%H:%M") + " con " + profesional.nombre
-            + ". Ref. " + str(cita_id),
+            "ReservaSalud: cita de "
+            + solicitud.especialidad
+            + " el "
+            + solicitud.inicio.strftime("%d/%m/%Y")
+            + " a las "
+            + solicitud.inicio.strftime("%H:%M")
+            + " con "
+            + profesional.nombre
+            + ". Ref. "
+            + str(cita_id),
         )
         return {
             "id": cita_id,
@@ -39,9 +45,14 @@ class ServicioCitas:
         self._notificador.avisar(
             cita.telefono,
             "Cita cancelada",
-            "ReservaSalud: se ha cancelado su cita de " + cita.especialidad + " del "
-            + cita.inicio.strftime("%d/%m/%Y") + " a las " + cita.inicio.strftime("%H:%M")
-            + ". Ref. " + str(cita_id),
+            "ReservaSalud: se ha cancelado su cita de "
+            + cita.especialidad
+            + " del "
+            + cita.inicio.strftime("%d/%m/%Y")
+            + " a las "
+            + cita.inicio.strftime("%H:%M")
+            + ". Ref. "
+            + str(cita_id),
         )
 
     def historial(self, telefono: str) -> list[dict]:

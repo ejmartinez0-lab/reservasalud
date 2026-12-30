@@ -53,12 +53,25 @@ class RepositorioEnMemoria:
         }
         return nuevo
 
-    def insertar(self, cita_id: int, profesional_id: int, telefono: str, especialidad: str,
-                 inicio: datetime, fin: datetime, estado: str = "activa") -> None:
+    def insertar(
+        self,
+        cita_id: int,
+        profesional_id: int,
+        telefono: str,
+        especialidad: str,
+        inicio: datetime,
+        fin: datetime,
+        estado: str = "activa",
+    ) -> None:
         """Inserta una cita directamente, como hacen las pruebas de caracterización."""
         self._citas[cita_id] = {
-            "profesional_id": profesional_id, "paciente": "Paciente", "telefono": telefono,
-            "especialidad": especialidad, "inicio": inicio, "fin": fin, "estado": estado,
+            "profesional_id": profesional_id,
+            "paciente": "Paciente",
+            "telefono": telefono,
+            "especialidad": especialidad,
+            "inicio": inicio,
+            "fin": fin,
+            "estado": estado,
         }
 
     def obtener(self, cita_id: int) -> Cita | None:
@@ -75,7 +88,13 @@ class RepositorioEnMemoria:
         filas = [(i, c) for i, c in self._citas.items() if c["telefono"] == telefono]
         filas.sort(key=lambda par: (par[1]["inicio"], par[0]))
         return [
-            CitaHistorial(i, nombres[c["profesional_id"]], c["especialidad"], c["inicio"],
-                          c["fin"], c["estado"])
+            CitaHistorial(
+                i,
+                nombres[c["profesional_id"]],
+                c["especialidad"],
+                c["inicio"],
+                c["fin"],
+                c["estado"],
+            )
             for i, c in filas
         ]
