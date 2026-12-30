@@ -1,0 +1,45 @@
+== EVIDENCIA E15 · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=docs/evidencia-e15 · commit=e19a139 · hora=2026-12-30T15:24:59Z
+== QUÉ DEMUESTRA: Release v1.0.0 publicada desde main
+== ORDEN: gh release view v1.0.0
+
+title:	ReservaSalud v1.0.0 · cierre del Lab 2
+tag:	v1.0.0
+draft:	false
+prerelease:	false
+immutable:	false
+author:	ejmartinez0-lab
+created:	2026-12-30T15:21:36Z
+published:	2026-12-30T15:24:59Z
+url:	https://github.com/ejmartinez0-lab/reservasalud/releases/tag/v1.0.0
+--
+## What's Changed
+* chore: activar la plantilla de Pull Request by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/2
+* ci: configurar Dependabot para pip y github-actions by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/4
+* docs: declaración de uso de IA y evidencias E1 y E2 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/5
+* docs: sustituir el código provisional por E007 y repetir E1, E2 y E2b by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/6
+* docs: bitácora de la Parte B, evidencia E3 y declaración de IA by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/7
+* docs: diagnóstico de la Parte C, evidencias E4 y E5 y declaración de IA by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/9
+* docs(calidad): plan de ACS v0.1 y ADR-0001 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/11
+* test(caracterizacion): fijar el comportamiento actual de citas-api by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/14
+* fix(seguridad): consultar el historial con parámetros para evitar la inyección SQL by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/15
+* docs(bitacora): respuestas de la Parte E (E.2 a E.5) y declaración de IA by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/17
+* docs(bitacora): actualizar la bitácora y la declaración de IA tras fusionar el PR #15 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/19
+* docs: revisión estructural y auditoría de la revisión con IA by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/20
+* docs(bitacora): enlaces de la revisión F.4 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/23
+* refactor: hexagonal architecture (ports and adapters) for citas-api by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/24
+* test: add API error-mapping tests and Part G evidence by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/27
+* docs(bitacora): Parte G y entrada 11 de uso de IA by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/25
+* docs(ia): remove stray fragment in Entrada 10 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/30
+* build/import linter by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/32
+* ci/gates g0 g2 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/34
+* docs(adr): ADR-0001 pasa a aceptada tras fusionar el PR #11 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/35
+* docs: evidencias E12 y E14 (G0, G1 y G3 bloquean) by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/39
+* fix(seguridad): quitar la contraseña de PostgreSQL por defecto de main.py by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/41
+* docs(calidad): cerrar el plan de ACS del Lab 2 y subir la versión a 1.0.0 by @ejmartinez0-lab in https://github.com/ejmartinez0-lab/reservasalud/pull/42
+
+## New Contributors
+* @ejmartinez0-lab made their first contribution in https://github.com/ejmartinez0-lab/reservasalud/pull/2
+
+**Full Changelog**: https://github.com/ejmartinez0-lab/reservasalud/commits/v1.0.0
+
+== CÓDIGO DE SALIDA: 0
