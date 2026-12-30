@@ -387,3 +387,13 @@ Comprobado tras el merge: hice `git pull` en `main` (en `4524f50`, 58 passed), r
 - Quitar el efecto lateral de `main.py`: crear la conexión y los adaptadores con una fábrica o en el arranque de la app, no al importar.
 - Corregir el Issue #13 en un PR separado, con regla explícita y pruebas nuevas.
 - Reducir el bus factor: documentar composición, puertos y adaptadores, y repartir revisión y mantenimiento.
+
+## Parte H · La arquitectura como prueba
+
+### H.2. Prueba de fuego y dependencias transitivas
+
+**¿Por qué se rompe también el contrato de los casos de uso si no he tocado aplicacion? ¿Qué me dice sobre las dependencias transitivas?**
+Se rompe porque aplicacion.puertos importa dominio.modelos (línea 7) y dominio.modelos importa smtplib (línea 2) y sqlalchemy (línea 3). El contrato de casos de uso prohíbe smtplib, y aunque aplicacion no importa nada prohibido directamente, sí lo hace a través de dominio. Eso me dice que las dependencias transitivas cuentan: un import prohibido en una capa baja se propaga a las capas que la usan, aunque esas capas no lo hayan tocado.
+
+**¿Qué vi en la salida de E11a que no habría visto leyendo el código?**
+Vi la cadena transitiva completa y que el contrato de casos de uso se rompía sin haber tocado aplicacion. Leyendo el código no habría visto esa cadena a simple vista; la salida de lint-imports la muestra explícitamente, con los números de línea de cada salto.
