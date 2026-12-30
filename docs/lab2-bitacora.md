@@ -410,3 +410,61 @@ Porque los hechos apuntan a una dependencia muerta: 8 alertas, todas en un solo 
 
 **¿Qué vi en el log de Trivy que no habría visto mirando solo requirements.in?**
 El log de Trivy mostraba la versión instalada (0.0.17), las versiones corregidas de cada CVE (0.0.18, 0.0.22, 0.0.27, 0.0.30) y la severidad (HIGH), además de que el paquete entra por -r requirements.in. Mirando solo requirements.in se ve el pin y el comentario, pero no las CVE, ni la versión realmente instalada, ni que ningún otro paquete lo requiere.
+
+## Parte H · La arquitectura como prueba
+
+### H.2. Qué rompí en E11a y qué dos contratos fallaron
+
+Añadí dos líneas a dominio/modelos.py: import smtplib (línea 2) y from sqlalchemy import text (línea 3). Fallaron dos contratos: el forbidden del dominio (por sqlalchemy) y el forbidden de casos de uso (por smtplib, que entra de forma transitiva). El contrato de capas siguió KEPT. La salida fue «Contracts: 1 kept, 2 broken», código 1.
+
+### H.2. Por qué include_external_packages = true
+
+Sin eso, import-linter solo mira imports entre paquetes del proyecto (citas_api.*) y no vería import sqlalchemy ni import fastapi. Los contratos forbidden son justamente contra frameworks e infraestructura externa, así que sin esa opción no servirían para lo que están.
+
+### H.2. Dependencia transitiva
+
+aplicacion.puertos importa dominio.modelos (línea 7) y dominio.modelos importa smtplib (línea 2) y sqlalchemy (línea 3). Aunque aplicacion no importa nada prohibido directamente, el contrato de casos de uso se rompe porque import-linter calcula el cierre transitivo y ve la cadena completa. Eso es lo que muestra E11a: la cadena con números de línea, no solo el import directo.
+
+### H.2. Por qué añadí pydantic a la lista prohibida de aplicación
+
+Comprobé con grep -rn "pydantic" src/citas_api/aplicacion src/citas_api/dominio y no lo importa nadie. La validación de entrada está en api/app.py con SolicitudCita, y los casos de uso usan las reglas puras del dominio. Así que pydantic quedó fuera de la lista de aplicación sin una razón técnica fuerte; lo añadí para endurecer el contrato, el coste es mínimo y si algún día hace falta se discute con una ADR de excepción. Es la segunda E11b, commit 9e7222e.
+
+### H.3. Riesgo aceptado en la ADR-0002
+
+Que alguien meta ignore_imports y silencie un contrato. Regla de equipo: cualquier ignore_imports exige ADR que justifique la excepción, y el revisor comprueba que no aparece en el diff sin ella. Indicador: ignore_imports en un diff sin ADR asociada; umbral > 0, se bloquea la revisión.
+
+## Parte I · Los gates G0 a G3
+
+### I.1. Hooks y SHA
+
+Los hooks del último commit: trailing-whitespace, end-of-file-fixer, check-yaml, check-toml, check-merge-conflict, check-added-large-files, ruff-check, ruff-format, gitleaks e import-linter. Cada rev va fijado por SHA y no por etiqueta porque una etiqueta se puede reescribir (pasó con trivy-action en marzo de 2026), y un SHA no se mueve. Si la acción cambia, el SHA cambia y se ve en el diff.
+
+### I.2. Sonar (hueco honesto)
+
+El check «G2 · SonarQube Cloud (Sonar way)» salió en verde en #34, #42 y #45, y la cobertura en main está en 99,6 %. Pero la prueba de fuego que pide la guía —añadir una función nueva sin prueba en dominio/modelos.py en un PR de prueba y ver qué condición falla— no la hice. Lo digo como hueco, no como hecho. La idea que sí tengo clara: Sonar way aplica al código nuevo (Clean as You Code), así que el umbral de ≥80 % de cobertura y 0 issues nuevos se mide sobre lo que cambias, no sobre todo el pasado.
+
+### I.3. Trivy frente a Dependabot
+
+Trivy corre en cada build del pipeline y bloquea el PR en el momento del cambio (así falló E13a con python-multipart). Dependabot vigila de forma continua y propone el PR de arreglo aunque nadie toque el repo. Si mañana sale una CVE de una dependencia que hoy está limpia, Dependabot avisa sin esperar a una ejecución; Trivy solo la verá en la siguiente vez que se ejecute el pipeline.
+
+### I.4. CVE de la 0.0.17 y por qué eliminé la dependencia
+
+Según E13a, las cuatro HIGH eran: CVE-2024-53981 (corregida en 0.0.18, DoS por boundary mal formado), CVE-2026-24486 (0.0.22, escritura arbitraria de archivos), CVE-2026-42561 (0.0.27, DoS por demasiadas cabeceras de parte) y CVE-2026-53539 (0.0.30, DoS). Todas en python-multipart 0.0.17. El detalle del log de Trivy está guardado en E13c y las alertas de Dependabot en E13d. Dependabot mostraba 8 alertas del mismo paquete (4 altas, 1 media, 3 bajas); la versión que cierra todas es 0.0.31. La eliminé porque nadie la usaba: grep sin coincidencias en src/ y tests/, required-by vacío, entró en af6ec61 («wip justificantes») y salió en ed71fba; después, 26 passed + 36 deselected en unitarias, 36 passed + 26 deselected en caracterización, lint-imports 3 kept.
+
+### I.5. Por qué el autor no aprueba su PR
+
+Porque la aprobación es un control de segunda persona: si el autor pudiera aprobar, el gate no valida nada. Además reparte conocimiento y reduce el bus factor: el revisor (itmanager-trapiser) ha aprobado #39, #41, #42, #43 y #45.
+
+### I.6. Qué vi fallar en cada gate
+
+- **G0:** Gitleaks bloqueó un commit con un token falso ghp_ generado al momento (E12a); import-linter bloqueó from sqlalchemy import text en dominio/modelos.py (E12b).
+- **G1:** el job de Semgrep falló con sql-construida-con-cadenas, 2 hallazgos bloqueantes, código 1, ejecución 52774713813, PR #36 cerrado sin fusionar (E14a); Trivy falló por las 4 HIGH de python-multipart, ejecución 52753252281, commit bf00c24 (E13a).
+- **G3:** fusión rechazada por política, código 1 (E14b); BLOCKED / REVIEW_REQUIRED (E14c), PR #37 cerrado sin fusionar.
+
+Y el incidente S6698: la contraseña por defecto de PostgreSQL en main.py línea 15 la vio Sonar, no Gitleaks, porque no tiene forma de token conocido. Eso enseña que cada gate cubre una cosa distinta; no se solapan tanto como parece. PR #41 lo cerró con os.environ["DATABASE_URL"] y tests/unit/test_configuracion.py (en rojo antes, en verde después), 63 pruebas y Sonar en 0 vulnerabilidades.
+
+## Parte J · Revisión final, Release y entrega
+
+**Cobertura 99,6 % e Issue #13.** Que la cobertura esté en 99,6 % y el Issue #13 siga abierto me dice que la cobertura mide líneas ejecutadas, no si las pruebas detectarían un cambio de comportamiento. La prueba de caracterización del solape de franjas está escrita para fijar el comportamiento actual, incluido el fallo: si alguien corrige la comparación, esa prueba se pondría roja, pero no porque haya detectado el defecto, sino porque fija el fallo a propósito. La cobertura no me dice si el resto de pruebas notaría un cambio así. Por eso en el Lab 3 quiero mutación: cambiar el código a propósito y ver qué pruebas se ponen rojas.
+
+**Verificador y entrega.** Cuando el verificador dio 31 OK · 1 FALTA, lo que faltaba era el paquete de evidencias en la Release, `evidencias-lab2-E007.tar.gz` con su `.sha256`. Se adjuntó el paquete y el verificador pasó a 32 OK · 0 FALTA. Ahora hay que regenerarlo y volver a subirlo, porque se creó antes de E13c, E13d y del PR #49, así que el que está adjunto no incluye esas evidencias. El índice ya tiene una E15 con el paquete; lo que queda es regenerarlo y repetir E15 para que incorpore E13c, E13d y el PR #49.
