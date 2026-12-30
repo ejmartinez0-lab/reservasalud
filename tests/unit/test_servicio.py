@@ -105,10 +105,12 @@ def test_reservar_acepta_los_limites_del_horario(servicio, hora):
 
 def test_reservar_citas_solapadas_van_al_mismo_profesional_como_hoy(servicio):
     """Caracteriza el comportamiento actual (Issue #13): solo cuenta el inicio exacto."""
-    a = servicio.reservar(solicitud(especialidad="cardiologia",
-                                    inicio=datetime(2030, 1, 8, 10, 0).isoformat()))
-    b = servicio.reservar(solicitud(especialidad="cardiologia",
-                                    inicio=datetime(2030, 1, 8, 10, 15).isoformat()))
+    a = servicio.reservar(
+        solicitud(especialidad="cardiologia", inicio=datetime(2030, 1, 8, 10, 0).isoformat())
+    )
+    b = servicio.reservar(
+        solicitud(especialidad="cardiologia", inicio=datetime(2030, 1, 8, 10, 15).isoformat())
+    )
 
     assert a["profesional"] == b["profesional"] == "Dra. A"
 

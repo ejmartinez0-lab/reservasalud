@@ -1,0 +1,10 @@
+== EVIDENCIA E13a · alumno=E007 · repo=ejmartinez0-lab/reservasalud · rama=ci/gates-g0-g2 · commit=bf00c24 · hora=2026-12-30T12:50:30Z
+== QUÉ DEMUESTRA: G1 bloquea la CVE: Trivy en rojo
+== ORDEN: gh pr checks 34
+
+G1 · SCA (Trivy)	fail	23s	https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281/job/163275242374	
+G1 · Build, estilo, arquitectura y pruebas	pass	42s	https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281/job/163275241771	
+G1 · SAST (Semgrep)	pass	24s	https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281/job/163275242357	
+G2 · SonarQube Cloud (Sonar way)	pass	49s	https://github.com/ejmartinez0-lab/reservasalud/actions/runs/52753252281/job/163275644025	
+
+== CÓDIGO DE SALIDA: 1

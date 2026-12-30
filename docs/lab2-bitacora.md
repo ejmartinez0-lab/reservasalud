@@ -397,3 +397,16 @@ Se rompe porque aplicacion.puertos importa dominio.modelos (línea 7) y dominio.
 
 **¿Qué vi en la salida de E11a que no habría visto leyendo el código?**
 Vi la cadena transitiva completa y que el contrato de casos de uso se rompía sin haber tocado aplicacion. Leyendo el código no habría visto esa cadena a simple vista; la salida de lint-imports la muestra explícitamente, con los números de línea de cada salto.
+
+## Parte I · Los gates G0 a G3
+
+### I.4. Trivy frente a Dependabot
+
+**¿Qué ventaja tiene Trivy en el pipeline frente a Dependabot, y qué ventaja tiene Dependabot frente a Trivy? ¿Qué pasa si mañana se publica una CVE nueva de una dependencia que hoy está limpia?**
+Trivy corre en cada build del pipeline y bloquea el gate con un umbral de severidad; su ventaja es que detecta en el momento del PR y para el merge. Dependabot vigila las dependencias de forma continua y avisa cuando se publica una CVE nueva, aunque no haya un commit nuevo; su ventaja es que si mañana sale una CVE de una dependencia que hoy está limpia, Dependabot alerta sin esperar a que alguien ejecute el pipeline, mientras que Trivy solo la verá en la siguiente ejecución.
+
+**¿Por qué es mejor eliminar la dependencia que actualizarla?**
+Porque los hechos apuntan a una dependencia muerta: 8 alertas, todas en un solo paquete, y ningún uso en el código. Actualizar solo sirve para mantener vivo ese paquete y volver a parchearlo en la próxima CVE; eliminarlo resuelve el problema de raíz y reduce la superficie de ataque. La guía prefiere eliminar cuando no hay uso porque el coste de mantener es permanente y el beneficio es cero.
+
+**¿Qué vi en el log de Trivy que no habría visto mirando solo requirements.in?**
+El log de Trivy mostraba la versión instalada (0.0.17), las versiones corregidas de cada CVE (0.0.18, 0.0.22, 0.0.27, 0.0.30) y la severidad (HIGH), además de que el paquete entra por -r requirements.in. Mirando solo requirements.in se ve el pin y el comentario, pero no las CVE, ni la versión realmente instalada, ni que ningún otro paquete lo requiere.

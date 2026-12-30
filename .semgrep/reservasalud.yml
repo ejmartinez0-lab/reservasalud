@@ -1,0 +1,16 @@
+rules:
+  - id: sql-construida-con-cadenas
+    languages: [python]
+    severity: ERROR
+    message: >-
+      text() recibe una cadena que no es un literal fijo. Construir SQL con
+      f-strings, concatenación o format permite inyección SQL. Usa un literal
+      con parámetros (:nombre) y pasa los valores en el segundo argumento.
+    metadata:
+      category: security
+      cwe: "CWE-89: SQL Injection"
+    pattern-either:
+      - pattern: text(f"...", ...)
+      - patterns:
+          - pattern: text($X, ...)
+          - pattern-not: text("...", ...)

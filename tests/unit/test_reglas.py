@@ -11,8 +11,12 @@ AHORA = datetime(2030, 1, 7, 9, 0)
 
 
 def base(**cambios) -> dict:
-    d = {"paciente": "P", "telefono": "+34600111222", "especialidad": "cardiologia",
-         "inicio": datetime(2030, 1, 8, 10, 0).isoformat()}
+    d = {
+        "paciente": "P",
+        "telefono": "+34600111222",
+        "especialidad": "cardiologia",
+        "inicio": datetime(2030, 1, 8, 10, 0).isoformat(),
+    }
     d.update(cambios)
     return d
 

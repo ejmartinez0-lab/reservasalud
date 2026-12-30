@@ -110,6 +110,5 @@ class RepositorioPostgres:
                 {"tel": telefono},
             ).all()
         return [
-            CitaHistorial(f.id, f.nombre, f.especialidad, f.inicio, f.fin, f.estado)
-            for f in filas
+            CitaHistorial(f.id, f.nombre, f.especialidad, f.inicio, f.fin, f.estado) for f in filas
         ]
