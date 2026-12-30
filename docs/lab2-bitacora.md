@@ -60,12 +60,6 @@ La API, al arrancar, suele conectarse a PostgreSQL para inicializar, migrar o at
 - Hecho en la Parte B: la línea exacta de `depends_on` es la 35 de `compose.yaml`.
 - Hecho en el Paso A.7: E1 guardada en `docs/evidencias/lab2/`.
 
-## Sesión 2 (Partes D a F)
-
-## Sesión 3 (Partes G y H)
-
-## Sesión 4 (Partes I y J)
-
 ## Parte B · Ponerlo en marcha y entender el dominio
 
 ### A.7. ¿Qué diferencia hay, en la nota, entre copiar una función de una IA y declararlo bien, y dejar que un agente haga vuestros commits? ¿Por qué creéis que la política distingue así los dos casos?
